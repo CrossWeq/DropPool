@@ -1843,6 +1843,9 @@
 
             context.textAlign = 'center';
 
+            // 1. AŞAMA: Tüm karakterleri, kuyrukları ve jetpack'leri çiz; nick/puan etiketlerini topla
+            const labelItems = [];
+
             for (let i = 0; i < bodies.length; i++) {
                 const body = bodies[i];
                 if (body.label === 'karakter' && body.plugin && body.plugin.username) {
@@ -1923,61 +1926,189 @@
                         context.restore();
                     }
 
-                    // Lider (Kral) kontrolü
                     const isLeader = (body === currentKing);
-
-                    // Kullanıcı Adını Yazdır
-                    const fontSize = isLeader ? (isSmallPool ? 14 : 23) : (isSmallPool ? 11 : 18); // Boyutlar %60 oranında
-                    // Karakter boyutları farklı olduğu için ismin yüksekliğini görselin tepesine (visual radius) göre dinamik belirliyoruz
+                    const fontSize = isLeader ? (isSmallPool ? 14 : 23) : (isSmallPool ? 11 : 18);
                     const visualRadius = (body.circleRadius || 30) - (body.plugin.charYOffset || 0);
-                    const nameOffsetY = (isLeader ? (visualRadius + (isSmallPool ? 17 : 28)) : (visualRadius + (isSmallPool ? 11 : 18))) + (body.plugin.nameYOffset || 0); // Özel karakter offset'i varsa ekle
+                    const nameOffsetY = (isLeader ? (visualRadius + (isSmallPool ? 17 : 28)) : (visualRadius + (isSmallPool ? 11 : 18))) + (body.plugin.nameYOffset || 0);
+                    const baseNameY = body.position.y - nameOffsetY;
 
-                    context.font = `600 ${fontSize}px "Outfit", sans-serif`;
-                    context.textAlign = "center"; // Puan ile karakter isminin hizada (ortalı) durması için
-                    context.fillStyle = 'white';
-                    context.shadowColor = 'rgba(0, 0, 0, 0.6)';
-                    context.shadowBlur = 3;
-                    context.lineWidth = isSmallPool ? 1.2 : 2; // Çizgi kalınlığı orantılı
+                    labelItems.push({
+                        body,
+                        isLeader,
+                        username: body.plugin.username,
+                        x: body.position.x,
+                        baseNameY,
+                        fontSize,
+                        score: body.plugin.score
+                    });
+                }
+            }
 
-                    // Etrafına ince siyah kontur çiz
-                    context.strokeText(body.plugin.username, body.position.x, body.position.y - nameOffsetY);
-                    // İçini beyaz doldur
-                    context.fillText(body.plugin.username, body.position.x, body.position.y - nameOffsetY);
+            // 2. AŞAMA: Tüm nick/puan etiketlerini üst katmanda, sınırlı çakışma önlemeli ve lider en üstte olacak şekilde çiz
+            if (labelItems.length > 0) {
+                context.save();
+                try {
+                    const labelStepY = isSmallPool ? 16 : 25;
+                    const maxNormalSteps = 2; // Normal nickler en fazla 2 basamak (50px / küçükte 32px) yukarı kayar; asla sonsuza çıkmaz
+                    const maxLeaderLift = isSmallPool ? 18 : 28; // Liderin ismi çok yukarı kaçmaz, kesin üst sınır
+                    const padX = isSmallPool ? 5 : 8;
+                    const padY = isSmallPool ? 2 : 3;
+                    const topMargin = isSmallPool ? 20 : 32;
+                    const scoreGap = isSmallPool ? 24 : 40;
+                    const scoreFontSize = isSmallPool ? 14 : 23;
 
-                    // Eğer yere düşmüş ve puanı belli olmuşsa (null değilse) puanını da yazdır
-                    if (body.plugin.score !== undefined && body.plugin.score !== null) {
-                        const scoreFontSize = isSmallPool ? 14 : 23;
-                        context.font = `700 ${scoreFontSize}px "Outfit", sans-serif`; // Daha zarif ve modern
-                        context.lineWidth = isSmallPool ? 1.2 : 2;
-
-                        const numScore = parseFloat(body.plugin.score);
-                        // Renk Kuralları:
-                        // 90 altı: Yeşil
-                        // 90 - 95: Sarı
-                        // 95 - 100: Kırmızı
-                        if (numScore < 90) {
-                            context.fillStyle = '#22c55e'; // Canlı Yeşil
-                        } else if (numScore <= 95) {
-                            context.fillStyle = '#facc15'; // Altın Sarısı
-                        } else {
-                            context.fillStyle = '#ef4444'; // Ateş Kırmızısı
-                        }
-
-                        let scoreText = body.plugin.score;
-                        // Sadece 95 puan ve üzerine yıldız ekle
-                        if (numScore >= 95) {
-                            scoreText = `${scoreText} ⭐`;
-                        }
-
-                        // Puan boyutu 27px olduğu için ismin üzerine taşmasın diye aralığı orantılayarak (24px) taşıdık
-                        const scoreOffsetY = nameOffsetY + (isSmallPool ? 24 : 40);
-
-                        context.strokeText(scoreText, body.position.x, body.position.y - scoreOffsetY);
-                        context.fillText(scoreText, body.position.x, body.position.y - scoreOffsetY);
+                    // Metin genişliklerini ölç
+                    for (let i = 0; i < labelItems.length; i++) {
+                        const it = labelItems[i];
+                        context.font = `600 ${it.fontSize}px "Outfit", sans-serif`;
+                        it.width = context.measureText(it.username).width;
                     }
 
-                    // Gölgeleri kapat (diğer çizimleri etkilememesi için)
+                    const leaderItem = labelItems.find(it => it.isLeader) || null;
+                    const nonLeaders = labelItems.filter(it => !it.isLeader);
+
+                    // Deterministik sıralama (kareler arası titremeyi önler: önce yere inenler, sonra spawn sırası)
+                    nonLeaders.sort((a, b) => {
+                        const la = a.body.plugin.landed ? 0 : 1;
+                        const lb = b.body.plugin.landed ? 0 : 1;
+                        if (la !== lb) return la - lb;
+                        return (a.body.id || 0) - (b.body.id || 0);
+                    });
+
+                    const boxesOverlap = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+                    const makeBox = (x, y, w, h) => ({
+                        left: x - w / 2 - padX,
+                        right: x + w / 2 + padX,
+                        top: y - h - padY,
+                        bottom: y + padY
+                    });
+                    const smoothLift = (body, target, hardMax) => {
+                        const clampedTarget = Math.max(0, Math.min(hardMax, Number.isFinite(target) ? target : 0));
+                        const prev = Number.isFinite(body.plugin.smoothLabelLift) ? body.plugin.smoothLabelLift : clampedTarget;
+                        let next = prev + (clampedTarget - prev) * 0.28;
+                        if (Math.abs(clampedTarget - next) < 0.5) next = clampedTarget;
+                        next = Math.max(0, Math.min(hardMax, next));
+                        body.plugin.smoothLabelLift = next;
+                        return next;
+                    };
+
+                    const placedBoxes = [];
+
+                    // Önce normal karakterlerin etiket konumlarını hesapla (duo ve küçük gruplarda çakışmayı ayır, 10+ kişide sınırda bırak)
+                    for (let i = 0; i < nonLeaders.length; i++) {
+                        const it = nonLeaders[i];
+                        // Havuzda liderin hemen yanına inenler en fazla 1 basamak kalksın ki liderin üstüne çıkmasınlar
+                        const nearLeaderOnGround = Boolean(
+                            leaderItem &&
+                            it.body.plugin.landed &&
+                            Math.abs(it.x - leaderItem.x) < (it.width + leaderItem.width) * 0.5 + padX * 2
+                        );
+                        const allowedSteps = nearLeaderOnGround ? 1 : maxNormalSteps;
+                        const hardMaxLift = allowedSteps * labelStepY;
+
+                        let targetLift = 0;
+                        let foundCleanSlot = false;
+                        for (let step = 0; step <= allowedSteps; step++) {
+                            const candLift = step * labelStepY;
+                            const candY = Math.max(topMargin, it.baseNameY - candLift);
+                            const candBox = makeBox(it.x, candY, it.width, it.fontSize);
+                            let hitsAny = false;
+                            for (let j = 0; j < placedBoxes.length; j++) {
+                                if (boxesOverlap(candBox, placedBoxes[j])) {
+                                    hitsAny = true;
+                                    break;
+                                }
+                            }
+                            if (!hitsAny) {
+                                targetLift = candLift;
+                                foundCleanSlot = true;
+                                break;
+                            }
+                        }
+                        // Sınır içindeki tüm basamaklar doluysa (örn. yan yana 10 kişi) daha fazla yükseltme, kendi doğal yerinde kalsın
+                        if (!foundCleanSlot) targetLift = 0;
+
+                        const appliedLift = smoothLift(it.body, targetLift, hardMaxLift);
+                        it.drawNameY = Math.max(topMargin, it.baseNameY - appliedLift);
+                        placedBoxes.push(makeBox(it.x, it.drawNameY, it.width, it.fontSize));
+                    }
+
+                    // Lider (Kral) yerleşimi: Yere düşen komşularla çakışıyorsa en fazla maxLeaderLift (28px / 18px) kadar yukarı çıkar,
+                    // bundan fazla yükselmez ve en son çizilerek HER ZAMAN görsel olarak en üstte kalır.
+                    if (leaderItem) {
+                        const leaderCandidates = [0, Math.round(maxLeaderLift * 0.5), maxLeaderLift];
+                        let leaderTargetLift = maxLeaderLift;
+                        let foundLeaderClean = false;
+                        for (let c = 0; c < leaderCandidates.length; c++) {
+                            const candLift = leaderCandidates[c];
+                            const candY = Math.max(topMargin + scoreGap, leaderItem.baseNameY - candLift);
+                            const candBox = makeBox(leaderItem.x, candY, leaderItem.width, leaderItem.fontSize);
+                            let hitsAny = false;
+                            for (let j = 0; j < placedBoxes.length; j++) {
+                                if (boxesOverlap(candBox, placedBoxes[j])) {
+                                    hitsAny = true;
+                                    break;
+                                }
+                            }
+                            if (!hitsAny) {
+                                leaderTargetLift = candLift;
+                                foundLeaderClean = true;
+                                break;
+                            }
+                        }
+                        if (!foundLeaderClean) leaderTargetLift = maxLeaderLift;
+                        const appliedLeaderLift = smoothLift(leaderItem.body, leaderTargetLift, maxLeaderLift);
+                        leaderItem.drawNameY = Math.max(topMargin + scoreGap, leaderItem.baseNameY - appliedLeaderLift);
+                    }
+
+                    // Çizim yardımcısı: önce normal etiketler, en son lider çizilir (Z-order en üst)
+                    const drawLabelItem = (it) => {
+                        context.textAlign = 'center';
+                        context.lineJoin = 'round';
+                        context.strokeStyle = it.isLeader ? 'rgba(0, 0, 0, 0.92)' : 'rgba(0, 0, 0, 0.85)';
+                        context.font = `600 ${it.fontSize}px "Outfit", sans-serif`;
+                        context.fillStyle = 'white';
+                        context.shadowColor = 'rgba(0, 0, 0, 0.7)';
+                        context.shadowBlur = it.isLeader ? 5 : 3;
+                        context.lineWidth = it.isLeader ? (isSmallPool ? 1.8 : 3) : (isSmallPool ? 1.4 : 2.2);
+
+                        context.strokeText(it.username, it.x, it.drawNameY);
+                        context.fillText(it.username, it.x, it.drawNameY);
+
+                        if (it.score !== undefined && it.score !== null) {
+                            context.font = `700 ${scoreFontSize}px "Outfit", sans-serif`;
+                            context.lineWidth = it.isLeader ? (isSmallPool ? 1.8 : 3) : (isSmallPool ? 1.4 : 2.2);
+
+                            const numScore = parseFloat(it.score);
+                            // Renk Kuralları: 90 altı Yeşil, 90-95 Sarı, 95-100 Kırmızı
+                            if (numScore < 90) {
+                                context.fillStyle = '#22c55e';
+                            } else if (numScore <= 95) {
+                                context.fillStyle = '#facc15';
+                            } else {
+                                context.fillStyle = '#ef4444';
+                            }
+
+                            let scoreText = it.score;
+                            if (numScore >= 95) {
+                                scoreText = `${scoreText} ⭐`;
+                            }
+
+                            const drawScoreY = Math.max(topMargin, it.drawNameY - scoreGap);
+                            context.strokeText(scoreText, it.x, drawScoreY);
+                            context.fillText(scoreText, it.x, drawScoreY);
+                        }
+                    };
+
+                    for (let i = 0; i < nonLeaders.length; i++) {
+                        drawLabelItem(nonLeaders[i]);
+                    }
+                    if (leaderItem) {
+                        drawLabelItem(leaderItem);
+                    }
+                } finally {
                     context.shadowBlur = 0;
+                    context.restore();
                 }
             }
         });
