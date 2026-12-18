@@ -145,7 +145,7 @@
 ## 🤖 Resmi Kick & Twitch Chatbotu (v10.0) / Official Kick & Twitch Chatbot
 
 🇹🇷 **DropPoolBot Nasıl Kullanılır?**
-- Kurulum ekranındaki **Sohbet botunu etkinleştir** seçeneğiyle Kick botunu açın veya kapalı bırakın. Sonradan Kick sohbetinden yalnızca yayıncı `!droppoolbot enable` / `!droppoolbot disable` komutlarıyla değiştirebilir. Bota mod verme adımı yoktur.
+- Kurulum ekranındaki **Sohbet botunu etkinleştir** kutusunu işaretlediğinizde Kick sohbetine yazma izni (`chat:write`, Bot rozetli ve `/mod` gerektirmez) istenir ve bot anında aktif olur; mevcut OBS linkinizi yenilemenize gerek yoktur. Sonradan Kick sohbetinden yalnızca yayıncı `!droppoolbot enable` / `!droppoolbot disable` komutlarıyla açıp kapatabilir.
 - **Twitch (EventSub Webhook & Tek Tıkla OAuth):**
   1. **Twitch** modunda Twitch hesabınızla, **Kick + Twitch** modunda hem Kick hem Twitch hesabınızla giriş yapın. Twitch girişi sohbet botu izinlerini de verir (`/mod` gerekmez, Twitch kullanıcı tokenı saklanmaz).
   2. Kurulumdaki chatbot tercihiniz Twitch botunu da kontrol eder; sonradan `!droppoolbot disable` / `enable` komutları Twitch sohbetinden kullanılabilir.
@@ -153,7 +153,7 @@
 - Bot tamamen resmi Kick Webhook ve Twitch EventSub API'leri + Cloudflare Edge altyapısı üzerinde çalışır; sıfır polling ile anlık yanıt verir.
 
 🇬🇧 **How to Use DropPoolBot?**
-- Use the **Enable chatbot** option in setup to turn the Kick bot on or leave it off. Later, only the broadcaster can change it from Kick chat with `!droppoolbot enable` / `!droppoolbot disable`. No moderator grant is needed.
+- Checking **Enable the chatbot** in setup requests Kick chat write permission (`chat:write`, Bot badge, no `/mod` needed) and activates the bot immediately without needing to recreate your OBS link. Later, only the broadcaster can toggle it from Kick chat with `!droppoolbot enable` / `!droppoolbot disable`.
 - **Twitch (EventSub Webhook & One-Click OAuth):**
   1. Sign in with Twitch in **Twitch** mode. In **Kick + Twitch** mode, sign in with both Kick and Twitch. Twitch sign-in also grants chatbot permissions (no `/mod` needed; the Twitch user token is not stored).
   2. The chatbot preference in setup also controls the Twitch bot; later, use `!droppoolbot disable` / `enable` in Twitch chat.

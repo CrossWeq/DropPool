@@ -527,19 +527,22 @@
 
                 <!-- DropPool Bot Bilgilendirme (Kick) -->
                 <div id="kickBotSection" class="sub-card spotlight-card rounded-xl px-4 py-4 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
                         <label class="text-sm font-semibold text-[#F2F4F7] flex items-center gap-2">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="72" fill="#53FC18"/><path fill="#0b0e0f" d="M110 84h96v94h32v-32h32v-32h32V84h96v96h-32v32h-32v32h-32v32h32v32h32v32h32v96h-96v-32h-32v-32h-32v-32h-32v94h-96z"/></svg>
                             <span data-i18n="botInfoTitle">DropPool Chatbot</span>
                         </label>
-                        <span class="font-mono text-[11px] text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-2 py-0.5">@DropPoolBot</span>
+                        <div class="flex items-center gap-2">
+                            <span id="kickBotStatusBadge" class="hidden font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border"></span>
+                            <span class="font-mono text-[11px] text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-2 py-0.5">@DropPoolBot</span>
+                        </div>
                     </div>
 
                     <label class="flex items-start gap-3 rounded-lg border border-white/[0.08] hover:border-[#F5A623]/40 bg-[#13161C] p-3.5 cursor-pointer transition-colors ease-expo">
                         <input type="checkbox" id="chatbotToggle" class="mt-0.5 h-4 w-4 rounded accent-[#F5A623] cursor-pointer shrink-0">
                         <span>
-                            <span class="block text-sm font-medium text-[#F2F4F7]" data-i18n="chatbotOptIn">Kick sohbet botunu etkinleştir</span>
-                            <span class="mt-0.5 block text-xs text-[#9AA2B0]" data-i18n="chatbotDesc">Kick sohbetinde izleyici komutlarına otomatik cevap verir. Seçiminizi bağlantı oluştururken kaydedebilirsiniz.</span>
+                            <span class="block text-sm font-medium text-[#F2F4F7]" data-i18n="chatbotOptIn">Sohbet botunu etkinleştir</span>
+                            <span class="mt-0.5 block text-xs text-[#9AA2B0]" data-i18n="chatbotDesc">İşaretlediğinizde Kick sohbetine Bot rozetiyle (/mod gerekmeden) yazma izni istenir ve bot anında aktif olur; yeni OBS linki oluşturmanıza gerek yoktur.</span>
                         </span>
                     </label>
 
@@ -942,7 +945,7 @@
             privacyController: { tr: "DropPool projesi kapsamında veri sorumlusu CrossWeq geliştiricisidir. Veri silme, bilgi talep etme ve KVKK/GDPR başvurularınız için iletişim:", en: "The data controller for DropPool is the CrossWeq developer. For data erasure, access requests, or GDPR/KVKK inquiries, contact:" },
             privacyH2: { tr: "2. İşlenen Veriler ve Kaynağı", en: "2. Data Processed & Sources" },
             privacyIdentity: { tr: "Seçtiğiniz platforma göre Kick ve/veya Twitch hesabınızla OAuth üzerinden giriş yaparsınız. DropPool parolanızı ve e-posta adresinizi istemez, görmez ve saklamaz.", en: "Depending on your selected platform, you sign in via OAuth with Kick and/or Twitch. DropPool never requests, sees, or stores your password or email address." },
-            privacyRequested: { tr: "Kick'ten kullanıcı ID ve kanal adınız; Twitch'ten kullanıcı ID ve kanal giriş adınız alınır. Oyun sırasında yalnızca sohbet komutları, herkese açık kullanıcı adları, atlayış/skor istatistikleri, chatbot ve genel sıralama tercihleri işlenir. Opsiyonel Doğum Günü Teması (yalnızca gün ve ay) sunucuya gönderilmez; sadece tarayıcınızda ve OBS bağlantınızda kalır. IP adresiniz veritabanında saklanmaz (yalnızca anlık hız sınırı/rate-limit için kısa süreli bellekte kontrol edilir).", en: "Your Kick user ID and channel name, and/or your Twitch user ID and channel login are received. During gameplay, only chat commands, public usernames, drop/score statistics, chatbot, and leaderboard preferences are processed. Optional Birthday Theme (day and month only) is never sent to the server and stays only in your browser and OBS link. Your IP address is never stored in any database (checked only briefly in memory for rate limiting)." },
+            privacyRequested: { tr: "İlk Kick girişinde yalnızca kullanıcı ID ve kanal adınız (user:read) alınır; Kick sohbet botunu etkinleştirirseniz isteğe bağlı olarak sohbete yazma izni (chat:write) istenir ve belirteç AES-256-GCM ile şifrelenerek saklanır. Twitch'ten kullanıcı ID ve kanal giriş adınız alınır. Oyun sırasında yalnızca sohbet komutları, herkese açık kullanıcı adları, atlayış/skor istatistikleri, chatbot ve genel sıralama tercihleri işlenir. Opsiyonel Doğum Günü Teması (yalnızca gün ve ay) sunucuya gönderilmez; sadece tarayıcınızda ve OBS bağlantınızda kalır. IP adresiniz veritabanında saklanmaz (yalnızca anlık hız sınırı/rate-limit için kısa süreli bellekte kontrol edilir).", en: "Initial Kick sign-in requests only your user ID and channel name (user:read); if you optionally enable the Kick chatbot, chat write permission (chat:write) is requested and the token is stored encrypted with AES-256-GCM. From Twitch, your user ID and channel login are received. During gameplay, only chat commands, public usernames, drop/score statistics, chatbot, and leaderboard preferences are processed. Optional Birthday Theme (day and month only) is never sent to the server and stays only in your browser and OBS link. Your IP address is never stored in any database (checked only briefly in memory for rate limiting)." },
             privacyH3: { tr: "3. İşleme Amaçları ve Açık Rıza", en: "3. Purposes & Explicit Consent (Opt-In)" },
             privacyPurpose: { tr: "Veriler kanalınızı doğru hesaba bağlamak, OBS bağlantılarınızı oluşturmak, sohbet komutlarını ve isteğe bağlı chatbotu çalıştırmak için işlenir. Kanalınızın ve skorlarınızın Genel Sıralama sayfasında görünmesi tamamen varsayılan olarak kapalı olan açık rızanıza (opt-in) bağlıdır; onay vermezseniz kanal adınız ve oyuncu kayıtlarınız genel listelerde yer almaz. Sayfa üstündeki \"Toplam Atlayış\" ve \"Toplam Kanal\" sayaçları ise kişisel kimlik içermeyen anonimleştirilmiş sistem toplamlarıdır.", en: "Data is processed to link your channel to your verified account, generate OBS links, and run chat commands and the optional chatbot. Displaying your channel and scores on the Global Leaderboard is strictly opt-in (off by default); without consent, your channel name and player records never appear in public lists. The \"Total Drops\" and \"Total Channels\" counters at the top are anonymized aggregate system totals containing no personal identifiers." },
             privacyH4: { tr: "4. Yurt Dışına Veri Aktarımı (KVKK Madde 9 / GDPR)", en: "4. International Data Transfers (GDPR / KVKK Art. 9)" },
@@ -983,7 +986,11 @@
             twitchLoginError: { tr: "Twitch hesabı doğrulanamadı. Tekrar giriş yapın.", en: "Twitch account could not be verified. Please sign in again." },
             twBotAccountLinked: { tr: "Twitch hesabı üst bölümden bağlanır.", en: "Connect your Twitch account above." },
             chatbotOptIn: { tr: "Sohbet botunu etkinleştir", en: "Enable the chatbot" },
-            chatbotDesc: { tr: "Kick veya Twitch sohbetinde izleyici komutlarına otomatik cevap verir. Twitch botu için ayrıca Twitch bağlantısını tamamlayın.", en: "Automatically replies to viewer commands on Kick or Twitch. For Twitch, also complete the Twitch bot connection." },
+            chatbotDesc: { tr: "İşaretlediğinizde Kick sohbetine Bot rozetiyle (/mod gerekmeden) yazma izni istenir ve bot anında aktif olur; yeni OBS linki oluşturmanıza gerek yoktur.", en: "When checked, Kick chat write permission (Bot badge, no /mod required) is requested and the bot activates immediately — no need to recreate your OBS link." },
+            kickBotWaiting: { tr: "Kick sohbet yazma izni penceresi açılıyor...", en: "Opening Kick chat write authorization..." },
+            kickBotAuthSuccess: { tr: "Kick bot izni verildi ve chatbot aktif edildi! Yeni OBS linki gerekmez.", en: "Kick bot authorized and enabled! No new OBS link needed." },
+            botEnabledToast: { tr: "Chatbot aktif edildi! Yeni OBS linki oluşturmanıza gerek yok.", en: "Chatbot enabled! No need to create a new OBS link." },
+            botDisabledToast: { tr: "Chatbot kapatıldı.", en: "Chatbot disabled." },
             statTotalDrops: { tr: "Toplam Atlayış:", en: "Total Drops:" },
             statTotalChannels: { tr: "Toplam Kanal:", en: "Total Channels:" },
             subtitle: { tr: "OBS Overlay bağlantılarınızı özelleştirin ve oluşturun.", en: "Customize and generate your OBS Overlay links." },
@@ -1227,18 +1234,47 @@
         let kickIdentity = null;
         let twitchIdentity = null;
         let kickLoginWindow = null;
+        let kickBotWindow = null;
         let twitchLoginWindow = null;
+        let kickBotAuthorized = false;
+        let kickBotEnabledServer = false;
         let hasSavedChatbotPreference = false;
         let hasSavedPublicStatsPreference = false;
 
+        function renderKickBotStatusBadge() {
+            const badge = document.getElementById('kickBotStatusBadge');
+            if (!badge) return;
+            if (!kickIdentity || getPlatform() === 'twitch') {
+                badge.classList.add('hidden');
+                return;
+            }
+            badge.classList.remove('hidden', 'text-[#4ADE80]', 'bg-[#4ADE80]/10', 'border-[#4ADE80]/40', 'text-[#F5A623]', 'bg-[#F5A623]/10', 'border-[#F5A623]/40', 'text-[#9AA2B0]', 'bg-[#171A21]', 'border-white/[0.08]');
+            const isChecked = document.getElementById('chatbotToggle') && document.getElementById('chatbotToggle').checked;
+            if (kickBotAuthorized && isChecked) {
+                badge.textContent = lang === 'tr' ? '● AKTİF (BOT ROZETLİ)' : '● ACTIVE (BOT BADGE)';
+                badge.classList.add('text-[#4ADE80]', 'bg-[#4ADE80]/10', 'border-[#4ADE80]/40');
+            } else if (kickBotAuthorized) {
+                badge.textContent = lang === 'tr' ? '● İZİNLİ / KAPALI' : '● AUTHORIZED / OFF';
+                badge.classList.add('text-[#F5A623]', 'bg-[#F5A623]/10', 'border-[#F5A623]/40');
+            } else {
+                badge.textContent = lang === 'tr' ? 'YAZMA İZNİ YOK' : 'NO WRITE PERMISSION';
+                badge.classList.add('text-[#9AA2B0]', 'bg-[#171A21]', 'border-white/[0.08]');
+            }
+        }
+
         function setKickIdentity(identity) {
             kickIdentity = identity;
+            if (!identity) {
+                kickBotAuthorized = false;
+                kickBotEnabledServer = false;
+            }
             try {
                 localStorage.setItem(KICK_IDENTITY_KEY, JSON.stringify(identity));
             } catch (e) {
                 console.error('Kick oturum bilgisi tarayıcıda saklanamadı.', e);
             }
             updateKickGate();
+            renderKickBotStatusBadge();
             const status = document.getElementById('kickLoginStatus');
             status.textContent = identity
                 ? i18n.kickLoginSuccess[lang] + identity.slug
@@ -1290,9 +1326,15 @@
                     return false;
                 }
                 kickIdentity.slug = data.slug || kickIdentity.slug;
-                if (!hasSavedChatbotPreference && typeof data.botEnabled === 'boolean') {
-                    document.getElementById('chatbotToggle').checked = data.botEnabled;
-                    hasSavedChatbotPreference = true;
+                kickBotAuthorized = Boolean(data.hasBotOAuth);
+                kickBotEnabledServer = Boolean(data.botEnabled);
+                if (typeof data.botEnabled === 'boolean') {
+                    // Kick kullanıcısı henüz yazma izni vermediyse kutu yanlışlıkla açık görünmesin
+                    const shouldCheck = data.botEnabled && (getPlatform() === 'twitch' || kickBotAuthorized);
+                    if (!hasSavedChatbotPreference || shouldCheck || !kickBotAuthorized) {
+                        document.getElementById('chatbotToggle').checked = shouldCheck;
+                        hasSavedChatbotPreference = true;
+                    }
                 }
                 if (!hasSavedPublicStatsPreference && typeof data.publicStats === 'boolean') {
                     document.getElementById('publicStatsToggle').checked = data.publicStats;
@@ -1300,6 +1342,7 @@
                 }
                 savePanelState();
                 setKickIdentity(kickIdentity);
+                renderKickBotStatusBadge();
                 return true;
             } catch (error) {
                 console.error('Kick girişi doğrulanırken hata oluştu.', error);
@@ -1345,6 +1388,86 @@
             kickLoginWindow = popup;
         }
 
+        function startKickBotAuth() {
+            savePanelState();
+            const cmd = document.getElementById('cmdInput').value.trim() || (lang === 'tr' ? '!atla' : '!drop');
+            const query = new URLSearchParams({ cmd, lang });
+            showCopyToast(i18n.kickBotWaiting[lang]);
+            const popup = window.open(`${KICK_API_WORKER}/streamer/bot/connect?${query}`, 'droppool-kick-bot-auth', 'popup,width=560,height=720');
+            if (!popup) {
+                window.location.assign(`${KICK_API_WORKER}/streamer/bot/connect?${query}`);
+                return;
+            }
+            kickBotWindow = popup;
+        }
+
+        async function syncBotToggleToServer(wantEnabled, { twitchOnly = false } = {}) {
+            const allTokens = getActiveSessionTokens();
+            const tokens = twitchOnly ? { kickToken: '', twitchToken: allTokens.twitchToken } : allTokens;
+            if (!tokens.kickToken && !tokens.twitchToken) {
+                if (kickIdentity || twitchIdentity) showCopyToast(i18n.reauthRequired[lang]);
+                return { ok: false, reauth: true };
+            }
+            try {
+                const res = await fetch(`${KICK_API_WORKER}/streamer/bot-toggle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...tokens, botEnabled: Boolean(wantEnabled) })
+                });
+                const d = await res.json().catch(() => null);
+                if (res.status === 401) {
+                    showCopyToast(i18n.reauthRequired[lang]);
+                    return { ok: false, reauth: true };
+                }
+                if (res.status === 403 && d && d.error === 'kick_bot_oauth_required') {
+                    return { ok: false, needsKickBotOAuth: true };
+                }
+                return { ok: Boolean(res.ok && d && d.ok) };
+            } catch (e) {
+                return { ok: false };
+            }
+        }
+
+        async function handleChatbotToggleChange(wantEnabled) {
+            const cb = document.getElementById('chatbotToggle');
+            const platform = getPlatform();
+            const usesKick = platform !== 'twitch';
+
+            if (wantEnabled) {
+                if (usesKick && !kickBotAuthorized) {
+                    // İzin verilene kadar tiki kapalı tut ve Kick chat:write OAuth penceresini aç
+                    if (cb) cb.checked = false;
+                    renderKickBotStatusBadge();
+                    startKickBotAuth();
+                    return;
+                }
+                const result = await syncBotToggleToServer(true);
+                if (result.needsKickBotOAuth) {
+                    kickBotAuthorized = false;
+                    if (cb) cb.checked = false;
+                    renderKickBotStatusBadge();
+                    startKickBotAuth();
+                    return;
+                }
+                if (result.ok) {
+                    kickBotEnabledServer = true;
+                    showCopyToast(i18n.botEnabledToast[lang]);
+                    refreshTwitchBotStatus();
+                } else if (result.reauth && cb) {
+                    cb.checked = false;
+                }
+            } else {
+                const result = await syncBotToggleToServer(false);
+                if (result.ok) {
+                    kickBotEnabledServer = false;
+                    showCopyToast(i18n.botDisabledToast[lang]);
+                    refreshTwitchBotStatus();
+                }
+            }
+            renderKickBotStatusBadge();
+            savePanelState();
+        }
+
         function startTwitchLogin() {
             savePanelState();
             const status = document.getElementById('twitchLoginStatus');
@@ -1382,6 +1505,7 @@
             const currentCmd = document.getElementById('cmdInput').value.trim() || (lang === 'tr' ? '!atla' : '!drop');
             document.getElementById('helpContent').innerHTML = getHelpContent(currentCmd, lang);
             updateBotCommandsUI();
+            renderKickBotStatusBadge();
             renderTwitchBotStatusBadge();
             renderPanelPublicStats();
 
@@ -1587,6 +1711,21 @@
                     setKickIdentity({ userId: String(data.userId), slug: String(data.slug), sessionToken: String(data.sessionToken || '') });
                     if (!(await verifyKickIdentity())) document.getElementById('kickLoginStatus').textContent = i18n.kickLoginError[lang];
                     kickLoginWindow = null;
+                } else if (data.type === 'droppool-kick-bot-auth' && event.source === kickBotWindow &&
+                    /^\d+$/.test(String(data.userId || ''))) {
+                    kickBotAuthorized = true;
+                    kickBotEnabledServer = true;
+                    const cb = document.getElementById('chatbotToggle');
+                    if (cb) cb.checked = true;
+                    hasSavedChatbotPreference = true;
+                    if (getPlatform() === 'both' && twitchIdentity && twitchIdentity.sessionToken) {
+                        await syncBotToggleToServer(true, { twitchOnly: true });
+                        refreshTwitchBotStatus();
+                    }
+                    renderKickBotStatusBadge();
+                    savePanelState();
+                    showCopyToast(i18n.kickBotAuthSuccess[lang]);
+                    kickBotWindow = null;
                 } else if (data.type === 'droppool-twitch-auth' && event.source === twitchLoginWindow &&
                     /^\d+$/.test(String(data.id || '')) && /^[a-z0-9_]{1,25}$/.test(String(data.login || ''))) {
                     setTwitchIdentity({ id: String(data.id), login: String(data.login), displayName: String(data.displayName || data.login), sessionToken: String(data.sessionToken || '') });
@@ -1604,6 +1743,8 @@
             const queryTwitchUser = hashParams.get('twitch_user') || query.get('twitch_user');
             const queryTwitchLogin = hashParams.get('twitch_login') || query.get('twitch_login');
             const queryTwitchSt = hashParams.get('twitch_st') || query.get('twitch_st') || '';
+            const queryKickBotOk = hashParams.get('kick_bot_ok') === '1';
+            if (queryKickBotOk) hashParams.delete('kick_bot_ok');
             if (/^\d+$/.test(queryUser || '') && /^[a-z0-9_-]{1,40}$/.test(querySlug || '')) {
                 setKickIdentity({ userId: queryUser, slug: querySlug, sessionToken: queryKickSt });
                 query.delete('kick_user');
@@ -1636,13 +1777,17 @@
                     console.error('Saklanan Twitch oturumu okunamadı.', error);
                 }
             }
-            if (queryUser || querySlug || queryKickSt || queryTwitchUser || queryTwitchLogin || queryTwitchSt) {
+            if (queryUser || querySlug || queryKickSt || queryTwitchUser || queryTwitchLogin || queryTwitchSt || queryKickBotOk) {
                 const cleanHash = rawHash.includes('=')
                     ? (hashParams.toString() ? '#' + hashParams.toString() : '')
                     : window.location.hash;
                 history.replaceState(null, '', `${window.location.pathname}${query.toString() ? '?' + query.toString() : ''}${cleanHash}`);
             }
-            if (kickIdentity) verifyKickIdentity();
+            if (kickIdentity) {
+                verifyKickIdentity().then(ok => {
+                    if (ok && queryKickBotOk) showCopyToast(i18n.kickBotAuthSuccess[lang]);
+                });
+            }
             if (twitchIdentity) verifyTwitchIdentity();
 
             // İlk açılışta modal içeriğini doldur
@@ -1654,7 +1799,11 @@
             const formEl = document.getElementById('settingsForm');
             formEl.addEventListener('input', savePanelState);
             formEl.addEventListener('change', event => {
-                if (event.target.id === 'chatbotToggle') hasSavedChatbotPreference = true;
+                if (event.target.id === 'chatbotToggle') {
+                    hasSavedChatbotPreference = true;
+                    handleChatbotToggleChange(event.target.checked);
+                    return;
+                }
                 if (event.target.id === 'publicStatsToggle') {
                     hasSavedPublicStatsPreference = true;
                     syncPrivacyConsentFromToggle(event.target.checked);
@@ -1849,6 +1998,7 @@
             if (bothNote) bothNote.classList.toggle('hidden', p !== 'both');
             updateKickGate();
             updateBotCommandsUI();
+            renderKickBotStatusBadge();
 
             if (showTw) refreshTwitchBotStatus();
             else renderTwitchBotStatusBadge();
