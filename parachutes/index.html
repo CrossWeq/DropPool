@@ -561,6 +561,22 @@
             }
         }
 
+        function mergeRhupsiLocalStats(stats) {
+            if (!usePlatKick || channelName.toLowerCase() !== 'rhupsi' || !stats.harbiyeli25) return false;
+            const oldStats = stats.harbiyeli25;
+            const newStats = stats.upsi_harbiyeli || {};
+            stats.upsi_harbiyeli = {
+                username: 'Upsi_Harbiyeli',
+                jumps: (Number(oldStats.jumps) || 0) + (Number(newStats.jumps) || 0),
+                hits: (Number(oldStats.hits) || 0) + (Number(newStats.hits) || 0),
+                maxScore: Math.max(Number(oldStats.maxScore) || 0, Number(newStats.maxScore) || 0),
+                totalScore: (Number(oldStats.totalScore) || 0) + (Number(newStats.totalScore) || 0),
+                lastJumpTime: newStats.lastJumpTime || oldStats.lastJumpTime
+            };
+            delete stats.harbiyeli25;
+            return true;
+        }
+
         function updateDropPoolStats(username, type, score = 0) {
             try {
                 let stats = {};
@@ -569,14 +585,18 @@
                     stats = JSON.parse(existing);
                 }
 
-                const lowerUser = username.toLowerCase();
+                mergeRhupsiLocalStats(stats);
+                const isRenamedPlayer = usePlatKick && channelName.toLowerCase() === 'rhupsi' &&
+                    ['harbiyeli25', 'upsi_harbiyeli'].includes(username.toLowerCase());
+                const statsUsername = isRenamedPlayer ? 'Upsi_Harbiyeli' : username;
+                const lowerUser = statsUsername.toLowerCase();
                 const now = new Date();
                 const dateTimeString = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
                 if (!stats[lowerUser]) {
-                    stats[lowerUser] = { username: username, jumps: 0, maxScore: 0, hits: 0, totalScore: 0, lastJumpTime: dateTimeString };
+                    stats[lowerUser] = { username: statsUsername, jumps: 0, maxScore: 0, hits: 0, totalScore: 0, lastJumpTime: dateTimeString };
                 } else {
-                    stats[lowerUser].username = username; // Update casing just in case
+                    stats[lowerUser].username = statsUsername; // Update casing just in case
                     if (stats[lowerUser].hits === undefined) stats[lowerUser].hits = 0;
                     if (stats[lowerUser].totalScore === undefined) stats[lowerUser].totalScore = 0;
                     stats[lowerUser].lastJumpTime = dateTimeString;
@@ -599,6 +619,21 @@
                 }
             } catch (e) {
                 console.error("Stats kaydetme hatası:", e);
+            }
+        }
+
+        if (usePlatKick && channelName.toLowerCase() === 'rhupsi') {
+            try {
+                const savedStats = localStorage.getItem('droppool_stats');
+                if (savedStats) {
+                    const stats = JSON.parse(savedStats);
+                    if (mergeRhupsiLocalStats(stats)) {
+                        localStorage.setItem('droppool_stats', JSON.stringify(stats));
+                        syncChannel.postMessage({ type: 'STATS_UPDATE', stats });
+                    }
+                }
+            } catch (e) {
+                console.error('Rhupsi nick istatistikleri birleştirilemedi:', e);
             }
         }
 
@@ -2064,17 +2099,42 @@
                 return;
             }
 
-            try {
-                const authUrl = `${KICK_API_WORKER}/subscribe?channel=${encodeURIComponent(channelName)}&owner=${encodeURIComponent(kickOwnerId)}&cmd=${encodeURIComponent(commandStr)}&lang=${encodeURIComponent(overlayLang)}&pub=${publicStatsOptIn ? '1' : '0'}&bot=${chatbotEnabled ? '1' : '0'}`;
-                const authRes = await fetch(authUrl);
-                const authData = await authRes.json();
-                if (!authRes.ok || !authData.id) {
-                    console.error('[Kick] Kanal doğrulanamadı; Worker aboneliği reddetti:', authData.error || authRes.status);
-                    return;
+            let subscribeData = null;
+            let workerSubscribed = false;
+            const subscribeUrl = `${KICK_API_WORKER}/subscribe?channel=${encodeURIComponent(channelName)}&owner=${encodeURIComponent(kickOwnerId)}&cmd=${encodeURIComponent(commandStr)}&lang=${encodeURIComponent(overlayLang)}&pub=${publicStatsOptIn ? '1' : '0'}&bot=${chatbotEnabled ? '1' : '0'}`;
+
+            for (let attempt = 1; attempt <= 3 && !workerSubscribed; attempt++) {
+                try {
+                    const authRes = await fetch(subscribeUrl);
+                    const authData = await authRes.json().catch(() => null);
+                    if (authRes.status === 403 || authRes.status === 400 || authRes.status === 404) {
+                        console.error('[Kick] Kanal doğrulanamadı; Worker aboneliği reddetti:', (authData && authData.error) || authRes.status);
+                        return;
+                    }
+                    if (authRes.ok && authData && authData.id) {
+                        broadcasterId = String(authData.id);
+                        subscribeData = authData;
+                        workerSubscribed = true;
+                        console.log('[Kick] Kanal abone edildi, broadcaster ID:', broadcasterId);
+                        try {
+                            localStorage.setItem('droppool_broadcaster_id', broadcasterId);
+                            localStorage.setItem('droppool_channel_name', String(channelName));
+                            syncChannel.postMessage({ type: 'BROADCASTER_INFO', broadcasterId: authData.id, channelName: channelName });
+                        } catch (e) { }
+                        if (authData.statsResetAt) applyServerStatsReset(authData.statsResetAt, false);
+                        syncScoresToWorker(true);
+                        registerTwitchWithWorker();
+                        break;
+                    }
+                    console.warn('[Kick] Abonelik denemesi başarısız:', authRes.status, authData);
+                } catch (error) {
+                    console.warn('[Kick] Worker\'a ulaşılamadı, tekrar deneniyor...', error);
                 }
-                broadcasterId = String(authData.id);
-            } catch (error) {
-                console.error('[Kick] Kick girişi doğrulanamadı; bağlantı durduruldu.', error);
+                if (!workerSubscribed && attempt < 3) await new Promise(r => setTimeout(r, 2000 * attempt));
+            }
+
+            if (!broadcasterId) {
+                console.error('[Kick] Kick girişi doğrulanamadı veya hız sınırına takıldı; bağlantı durduruldu.');
                 return;
             }
 
@@ -2171,39 +2231,7 @@
                 }
             })();
 
-            // 2) Worker'ı kanal için abone ettir ve broadcaster_user_id'yi al
-            let subscribeData = null;
-            let workerSubscribed = false;
-            for (let attempt = 1; attempt <= 3 && !workerSubscribed; attempt++) {
-                try {
-                    const res = await fetch(`${KICK_API_WORKER}/subscribe?channel=${encodeURIComponent(channelName)}&owner=${encodeURIComponent(kickOwnerId)}&cmd=${encodeURIComponent(commandStr)}&lang=${encodeURIComponent(overlayLang)}&pub=${publicStatsOptIn ? '1' : '0'}&bot=${chatbotEnabled ? '1' : '0'}`);
-                    const data = await res.json();
-                    if (data && data.id) {
-                        broadcasterId = data.id;
-                        subscribeData = data;
-                        workerSubscribed = true;
-                        console.log('[Kick] Kanal abone edildi, broadcaster ID:', broadcasterId);
-                        try {
-                            localStorage.setItem('droppool_broadcaster_id', String(broadcasterId));
-                            localStorage.setItem('droppool_channel_name', String(channelName));
-                            syncChannel.postMessage({ type: 'BROADCASTER_INFO', broadcasterId: data.id, channelName: channelName });
-                        } catch (e) { }
-                        if (data.statsResetAt) applyServerStatsReset(data.statsResetAt, false);
-                        syncScoresToWorker(true);
-                        registerTwitchWithWorker();
-                    } else {
-                        console.error('[Kick] Abonelik hatası:', data);
-                    }
-                } catch (e) {
-                    console.warn('[Kick] Worker\'a ulaşılamadı, tekrar deneniyor...', e);
-                }
-                if (!workerSubscribed) await new Promise(r => setTimeout(r, 2000 * attempt));
-            }
-
-            if (!broadcasterId) {
-                console.error('[Kick] Broadcaster ID alınamadı. Worker adresi doğru mu? (README)');
-                return;
-            }
+            // 2) Worker aboneliği yukarıdaki tek /subscribe isteğinde tamamlandı (çift istek ve 429 hız sınırı önlendi)
 
             try {
                 // --- Canlı Pusher WebSocket Bağlantısı (Kotasız ve Anlık) ---
