@@ -979,15 +979,20 @@
             'Noel Şapkalı Sevimli Mavi Uzaylı.png',
             'Noel Şapkalı Uçan Kedi.png',
             'Şirin Yılbaşı Şapkalı Pixelik Yavru.png'
-        ].map(file => ({ file: `New_year/${file}`, scale: 0.06, radius: 35, yOffset: 0 }));
+        ].map(file => ({
+            file: `New_year/${file}`,
+            scale: file === 'kurbase_yilbasi_seffaf.png' ? 0.06 : 0.072,
+            radius: 35,
+            yOffset: 0
+        }));
         const newYearParachuteConfigs = {
             11: { file: 'red_parachute.png', width: 2098, height: 1918 },
             12: { file: 'blue_parachute.png', width: 2098, height: 1918 },
             13: { file: 'green_parachute.png', width: 2074, height: 1920 },
             14: { file: 'pink_parachute.png', width: 2074, height: 1920 },
             15: { file: 'purple_parachute.png', width: 2168, height: 1920 },
-            16: { file: 'yellow_parachute.png', width: 1950, height: 2048 },
-            17: { file: 'orange_parachute.png', width: 2048, height: 1970 },
+            16: { file: 'yellow_parachute.png', width: 1950, height: 2048, scaleMultiplier: 0.9 },
+            17: { file: 'orange_parachute.png', width: 2048, height: 1970, scaleMultiplier: 1.1 },
             18: { file: 'cyan_parachute.png', width: 2112, height: 1882 }
         };
 
@@ -1565,8 +1570,9 @@
                                     : 11;
                                 const parachute = newYearParachuteConfigs[parachuteNo];
                                 body.render.sprite.texture = `New_year/${parachute.file}`;
-                                targetScaleX = 0.15 * (1290 / parachute.width);
-                                targetScaleY = 0.15 * (1220 / parachute.height);
+                                const scaleMultiplier = parachute.scaleMultiplier || 1;
+                                targetScaleX = 0.15 * (1290 / parachute.width) * scaleMultiplier;
+                                targetScaleY = 0.15 * (1220 / parachute.height) * scaleMultiplier;
                             } else {
                                 const listToUse = activeParachutes.length > 0 ? activeParachutes : [11];
                                 const parasutNo = listToUse[Math.floor(Math.random() * listToUse.length)];
