@@ -1,6 +1,6 @@
 # DropPool 🪂
 
-![DropPool](https://img.shields.io/badge/Version-10.0-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Platform](https://img.shields.io/badge/Platform-Kick%20%7C%20Twitch-green)
+![DropPool](https://img.shields.io/badge/Version-11.0-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Platform](https://img.shields.io/badge/Platform-Kick%20%7C%20Twitch-green)
 
 🔗 **Kurulum Sayfası / Setup Page:** [https://crossweq.github.io/DropPool/parachutes/panel.html](https://crossweq.github.io/DropPool/parachutes/panel.html)
 
@@ -72,8 +72,8 @@
 
 | Komut | Tür | Açıklama |
 |---|---|---|
-| `!atla` | Oyun | Standart paraşütlü atlayış. |
-| `!atla duo @kullanıcı` | Oyun | **İkili atlayış:** Sen ve etiketlediğin kişi iple bağlı olarak birlikte atlarsınız. |
+| `!atla` | Oyun | Standart paraşütlü atlayış. Kick atlayışları imzalı sohbet olayıyla doğrulanır; 3 saniye içindeki tekrarlar ve düzenli aralıklarla yazılan otomatik komutlar engellenir. |
+| `!atla duo @kullanıcı` | Oyun | **İkili atlayış:** İkiniz iple bağlı atlarsınız. Etiketlenen kişinin aynı yayında en az bir kez atlama komutunu yazmış olması gerekir. |
 | `!atla [emote]` | Oyun | Komutla birlikte atılan Kick/Twitch emote'u ekranda düşen karakter olur. |
 | `!atla dive` | Oyun | Helikopterden paraşütsüz, havada dönerek çılgın bir dalış yapar. |
 | `!atla drunk` | Oyun | Sarhoş gibi rastgele sağa sola savrularak aşağı düşer. |
@@ -86,7 +86,6 @@
 | `!atlakomutlar` / `!atlakomutları` | Bot | Botu ve oyunu tetikleyen tüm interaktif komutları sohbete döker. |
 | `!atlahelp` (veya `!help`) | Bot | Yayıncı yardım komutlarını listeler (Herkes yazabilir). |
 | `!global` | Bot | DropPool Genel Sıralama bağlantısını sohbete gönderir *(yalnızca genel sıralamaya onay veren kanallarda aktif)*. |
-| `!crossweq` | Bot | DropPool Kurulum Paneli bağlantısını sohbete gönderir. |
 
 **🇹🇷 Yayıncı Komutları *(Sadece Yayıncı)*:**
 
@@ -109,8 +108,8 @@
 
 | Command | Type | Description |
 |---|---|---|
-| `!drop` | Game | Standard parachute drop. |
-| `!drop duo @username` | Game | **Duo drop:** Jump together tied with a rope; both score separately. |
+| `!drop` | Game | Standard parachute drop. Kick jumps are verified against signed chat events; repeats within 3 seconds and regularly timed automated commands are blocked. |
+| `!drop duo @username` | Game | **Duo drop:** Jump together tied with a rope; both score separately. The tagged user must have typed the drop command at least once in the same stream. |
 | `!drop [emote]` | Game | Kick/Twitch emote becomes the falling character on screen. |
 | `!drop dive` | Game | Drops from a helicopter without a parachute, spinning wildly. |
 | `!drop drunk` | Game | Falls down swaying left and right randomly like a drunk jumper. |
@@ -123,7 +122,6 @@
 | `!dropcommands` | Bot | Posts all game and bot commands into chat. |
 | `!drophelp` (or `!help`) | Bot | Displays broadcaster help menu (can be used by anyone). |
 | `!global` | Bot | Posts the Global Leaderboard URL into chat *(active only for opted-in channels)*. |
-| `!crossweq` | Bot | Posts the setup panel URL into chat. |
 
 **🇬🇧 Streamer Commands *(Streamer Only)*:**
 
@@ -145,7 +143,7 @@
 ## 🤖 Resmi Kick & Twitch Chatbotu (v10.0) / Official Kick & Twitch Chatbot
 
 🇹🇷 **DropPoolBot Nasıl Kullanılır?**
-- Kurulum ekranındaki **Sohbet botunu etkinleştir** seçeneğiyle Kick botunu açın veya kapalı bırakın. Sonradan Kick sohbetinden yalnızca yayıncı `!droppoolbot enable` / `!droppoolbot disable` komutlarıyla değiştirebilir. Bota mod verme adımı yoktur.
+- Kurulum ekranındaki **Sohbet botunu etkinleştir** kutusunu işaretlediğinizde Kick sohbetine yazma izni (`chat:write`, Bot rozetli ve `/mod` gerektirmez) istenir ve bot anında aktif olur; mevcut OBS linkinizi yenilemenize gerek yoktur. Sonradan Kick sohbetinden yalnızca yayıncı `!droppoolbot enable` / `!droppoolbot disable` komutlarıyla açıp kapatabilir.
 - **Twitch (EventSub Webhook & Tek Tıkla OAuth):**
   1. **Twitch** modunda Twitch hesabınızla, **Kick + Twitch** modunda hem Kick hem Twitch hesabınızla giriş yapın. Twitch girişi sohbet botu izinlerini de verir (`/mod` gerekmez, Twitch kullanıcı tokenı saklanmaz).
   2. Kurulumdaki chatbot tercihiniz Twitch botunu da kontrol eder; sonradan `!droppoolbot disable` / `enable` komutları Twitch sohbetinden kullanılabilir.
@@ -153,7 +151,7 @@
 - Bot tamamen resmi Kick Webhook ve Twitch EventSub API'leri + Cloudflare Edge altyapısı üzerinde çalışır; sıfır polling ile anlık yanıt verir.
 
 🇬🇧 **How to Use DropPoolBot?**
-- Use the **Enable chatbot** option in setup to turn the Kick bot on or leave it off. Later, only the broadcaster can change it from Kick chat with `!droppoolbot enable` / `!droppoolbot disable`. No moderator grant is needed.
+- Checking **Enable the chatbot** in setup requests Kick chat write permission (`chat:write`, Bot badge, no `/mod` needed) and activates the bot immediately without needing to recreate your OBS link. Later, only the broadcaster can toggle it from Kick chat with `!droppoolbot enable` / `!droppoolbot disable`.
 - **Twitch (EventSub Webhook & One-Click OAuth):**
   1. Sign in with Twitch in **Twitch** mode. In **Kick + Twitch** mode, sign in with both Kick and Twitch. Twitch sign-in also grants chatbot permissions (no `/mod` needed; the Twitch user token is not stored).
   2. The chatbot preference in setup also controls the Twitch bot; later, use `!droppoolbot disable` / `enable` in Twitch chat.
