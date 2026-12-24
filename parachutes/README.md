@@ -1,6 +1,6 @@
 # DropPool 🪂
 
-![DropPool](https://img.shields.io/badge/Version-10.0-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Platform](https://img.shields.io/badge/Platform-Kick%20%7C%20Twitch-green)
+![DropPool](https://img.shields.io/badge/Version-11.0-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Platform](https://img.shields.io/badge/Platform-Kick%20%7C%20Twitch-green)
 
 🔗 **Kurulum Sayfası / Setup Page:** [https://crossweq.github.io/DropPool/parachutes/panel.html](https://crossweq.github.io/DropPool/parachutes/panel.html)
 
@@ -92,6 +92,7 @@
 | Komut | Açıklama |
 |---|---|
 | `!droppoolbot enable` / `disable` | DropPoolBot'u yayında açar veya kapatır. |
+| `!newyear enable` / `!newyear disable` | 1 Aralık-5 Ocak arasında yayıncının isteğiyle yılbaşı temasını açar/kapatır; süre bitince otomatik kapanır. `diasble` yazımı da kabul edilir. |
 | `!droptogether [saniye]` | **Toplu Atlayış (Uçak) Modunu** başlatır. Süre verilirse süre bitince, verilmezse yayıncı `!atla` yazdığında uçak havalanır. Bot sohbete otomatik sıra anonsu geçer. |
 | `!meteor [saniye]` | **Meteor Yağmuru Modunu** başlatır. Herkes paraşütsüz alevler içinde göktaşı gibi düşer. Bot sohbete otomatik anons geçer. |
 | `!resetdrop` | Bekleme sürelerini sıfırlar, varsa aktif toplu atlayışı iptal eder ve sahneyi temizler. |
@@ -128,6 +129,7 @@
 | Command | Description |
 |---|---|
 | `!droppoolbot enable` / `disable` | Turns DropPoolBot on or off in chat. |
+| `!newyear enable` / `!newyear disable` | Lets the broadcaster enable or disable the New Year theme from December 1 through January 5; it turns off automatically after the season. The `diasble` typo is also accepted. |
 | `!droptogether [seconds]` | Starts **Plane Queue Mode**. When timer expires (or streamer drops), everyone drops simultaneously from a giant plane. Bot announces queue in chat. |
 | `!meteor [seconds]` | Starts **Meteor Shower Mode**. Everyone crashes down like fiery meteors. Bot announces queue in chat. |
 | `!resetdrop` | Resets all viewer cooldowns, cancels ongoing group drops, and clears the screen. |

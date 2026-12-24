@@ -132,12 +132,64 @@
         let broadcasterId = null;
         let twitchRoomId = null; // Twitch kanalının sayısal ID'si (IRC ROOMSTATE'ten alınır)
 
+        const newYearStorageKey = `droppool_newyear_${channelName.toLowerCase()}`;
+        function isNewYearSeason(date = new Date()) {
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return (month === 12 && day >= 1) || (month === 1 && day <= 5);
+        }
+
+        let isNewYearThemeEnabled = false;
+        try {
+            isNewYearThemeEnabled = isNewYearSeason() && localStorage.getItem(newYearStorageKey) === '1';
+            if (!isNewYearSeason() && localStorage.getItem(newYearStorageKey) !== null) {
+                localStorage.setItem(newYearStorageKey, '0');
+            }
+        } catch (error) {
+            console.warn('[DropPool] Yılbaşı teması tercihi okunamadı:', error);
+        }
+
+        function isNewYearThemeActive() {
+            return isNewYearThemeEnabled && isNewYearSeason() && !isBirthdayMode;
+        }
+
+        function setNewYearThemeEnabled(enabled, broadcast = true) {
+            const nextEnabled = Boolean(enabled) && isNewYearSeason();
+            const changed = nextEnabled !== isNewYearThemeEnabled;
+            isNewYearThemeEnabled = nextEnabled;
+
+            try {
+                localStorage.setItem(newYearStorageKey, nextEnabled ? '1' : '0');
+            } catch (error) {
+                console.warn('[DropPool] Yılbaşı teması tercihi kaydedilemedi:', error);
+            }
+
+            if (broadcast && typeof syncChannel !== 'undefined') {
+                syncChannel.postMessage({
+                    type: 'NEW_YEAR_THEME_STATE',
+                    channelName: channelName.toLowerCase(),
+                    enabled: nextEnabled
+                });
+            }
+
+            if (changed && isOverlayVisible) applyRandomTheme();
+            return nextEnabled;
+        }
+
+        setInterval(() => {
+            if (!isNewYearSeason() && isNewYearThemeEnabled) {
+                setNewYearThemeEnabled(false);
+            }
+        }, 60000);
+
         // --- DOĞUM GÜNÜ TEMASI KONTROLÜ ---
         const birthMonth = parseInt(urlParams.get('bm'));
         const birthDay = parseInt(urlParams.get('bd'));
         let isBirthdayMode = false;
+        let birthdayStatusInitialized = false;
 
         function checkBirthdayStatus() {
+            const previousBirthdayMode = isBirthdayMode;
             if (!isNaN(birthMonth) && !isNaN(birthDay)) {
                 const today = new Date();
 
@@ -173,10 +225,14 @@
                     }
                 }
             }
+            if (birthdayStatusInitialized && previousBirthdayMode !== isBirthdayMode && isOverlayVisible) {
+                applyRandomTheme();
+            }
         }
 
         // Sayfa ilk yüklendiğinde bir kez kontrol et
         checkBirthdayStatus();
+        birthdayStatusInitialized = true;
 
         // Gece 00:00 geçişlerini yakalamak için her 1 dakikada (60000 ms) bir tarihi gizlice kontrol et
         setInterval(checkBirthdayStatus, 60000);
@@ -218,11 +274,22 @@
 
         // --- TEMA VE OVERLAY GÖRÜNÜRLÜK SİSTEMİ ---
         const themes = [
-            { bg: 'pixelgrass.png', pool: 'pixelpool.png', bgOffset: 150 },
-            { bg: 'pixelautumn.png', pool: 'pixelpoolautumn.png', bgOffset: 250 },
-            { bg: 'pixelice.png', pool: 'pixelpoolice.png', bgOffset: 90 },
-            { bg: 'pixelhell.png', pool: 'pixelpoolhell.png', bgOffset: 220 }
+            { bg: 'classsic/pixelgrass.png', pool: 'classsic/pixelpool.png', bgOffset: 150 },
+            { bg: 'classsic/pixelautumn.png', pool: 'classsic/pixelpoolautumn.png', bgOffset: 250 },
+            { bg: 'classsic/pixelice.png', pool: 'classsic/pixelpoolice.png', bgOffset: 90, isWinter: true },
+            { bg: 'classsic/pixelhell.png', pool: 'classsic/pixelpoolhell.png', bgOffset: 220 }
         ];
+        const newYearTheme = {
+            bg: 'New_year/new_year_zemin.png',
+            bgOffset: 90,
+            bgScale: 2172 / 3456,
+            pool: 'New_year/new_year_pool.png',
+            poolScaleX: 0.097,
+            poolScaleY: 0.081,
+            isWinter: true,
+            isNewYear: true
+        };
+        let activeSceneTheme = null;
 
         let isOverlayVisible = false;
         document.body.style.opacity = '0'; // Başlangıçta gizli
@@ -254,12 +321,15 @@
                 const randomCakeNum = Math.floor(Math.random() * 5) + 1;
                 // Pastalar havuzla aynı boyutta görünsün diye özel scale (ölçek) uyguluyoruz
                 const cakeScale = isSmallPool ? 0.20 : 0.32;
-                randomTheme = { bg: 'pixelgrass.png', pool: `party/cake${randomCakeNum}.png`, bgOffset: 150, poolScale: cakeScale };
+                randomTheme = { bg: 'classsic/pixelgrass.png', pool: `party/cake${randomCakeNum}.png`, bgOffset: 150, poolScale: cakeScale };
+            } else if (isNewYearThemeActive()) {
+                randomTheme = newYearTheme;
             } else {
                 const activeThemesArr = themes.filter((t, index) => activeThemesIndices.includes(index));
                 const listToUse = activeThemesArr.length > 0 ? activeThemesArr : themes;
                 randomTheme = listToUse[Math.floor(Math.random() * listToUse.length)];
             }
+            activeSceneTheme = randomTheme;
 
             if (showBackground) {
                 if (isSmallPool) {
@@ -275,8 +345,8 @@
                         const naturalH = img.naturalHeight;
 
                         // %60 boyutlu görselin piksel boyutları
-                        const scaledW = naturalW * 0.60;
-                        const scaledH = naturalH * 0.60;
+                        const scaledW = naturalW * 0.60 * (randomTheme.bgScale || 1);
+                        const scaledH = naturalH * 0.60 * (randomTheme.bgScale || 1);
 
                         // Görselin sağ kenar ortadan taşıyor mu? Evet: sol div sağdan kesin
                         // Ekranın yarısı = window.innerWidth / 2
@@ -320,6 +390,7 @@
                     floorDiv.className = 'bg-floor-full';
                     floorDiv.style.backgroundImage = `url('${randomTheme.bg}')`;
                     floorDiv.style.backgroundPosition = `center calc(100% + ${randomTheme.bgOffset}px)`;
+                    if (randomTheme.bgScale) floorDiv.style.backgroundSize = `${Math.round(3456 * randomTheme.bgScale)}px auto`;
                     document.body.appendChild(floorDiv);
                 }
             } else {
@@ -331,9 +402,14 @@
                 pool.render.sprite.texture = randomTheme.pool;
 
                 // Havuza özel scale varsa onu kullan, yoksa tanımlı poolSpriteScale'i kullan
-                const scale = randomTheme.poolScale !== undefined ? randomTheme.poolScale : poolSpriteScale;
-                pool.render.sprite.xScale = scale;
-                pool.render.sprite.yScale = scale;
+                const scaleX = randomTheme.poolScaleX !== undefined
+                    ? randomTheme.poolScaleX
+                    : (randomTheme.poolScale !== undefined ? randomTheme.poolScale : poolSpriteScale);
+                const scaleY = randomTheme.poolScaleY !== undefined
+                    ? randomTheme.poolScaleY
+                    : (randomTheme.poolScale !== undefined ? randomTheme.poolScale : poolSpriteScale);
+                pool.render.sprite.xScale = isSmallPool && randomTheme.poolScaleX !== undefined ? scaleX * 0.60 : scaleX;
+                pool.render.sprite.yScale = isSmallPool && randomTheme.poolScaleY !== undefined ? scaleY * 0.60 : scaleY;
 
                 // Havuzu her oyun açılışında rastgele bir X konumuna taşı
                 const newPoolX = Math.random() * (width - poolMargin * 2) + poolMargin;
@@ -345,6 +421,17 @@
 
         // --- ATLA SIRALAMASI SİSTEMİ & OBS SENKRONİZASYONU ---
         const syncChannel = new BroadcastChannel('droppool_channel');
+        syncChannel.addEventListener('message', (event) => {
+            const data = event.data;
+            if (!data || data.type !== 'NEW_YEAR_THEME_STATE' ||
+                String(data.channelName || '').toLowerCase() !== channelName.toLowerCase()) return;
+
+            if (data.enabled && !isNewYearSeason()) {
+                setNewYearThemeEnabled(false, false);
+                return;
+            }
+            setNewYearThemeEnabled(data.enabled === true, false);
+        });
         let leaderboard = []; // Her sayfa yenilendiğinde sıfırdan başlar
 
         // --- TOPLU ATLAYIŞ (DROP TOGETHER) VE GERİ SAYIM DEĞİŞKENLERİ ---
@@ -798,7 +885,7 @@
             label: 'hedefZemin',
             render: {
                 sprite: {
-                    texture: 'pixelpool.png',
+                    texture: 'classsic/pixelpool.png',
                     xScale: poolSpriteScale,
                     yScale: poolSpriteScale
                 },
@@ -858,19 +945,19 @@
         const charConfigs = [
             // Sadece yeni eklenen karakterler (Test için)
             // Kalp (characterhurt): İstenen orta boyuta getirildi ve biraz aşağı (yOffset: 2) alındı
-            { file: 'characterhurt.png', scale: 0.013, radius: 9, yOffset: 2, nameYOffset: 20 },
+            { file: 'classsic/characterhurt.png', scale: 0.013, radius: 9, yOffset: 2, nameYOffset: 20 },
             // Köpek (characterdog): 1.2x büyütüldü ve biraz aşağı alındı
-            { file: 'characterdog.png', scale: 0.036, radius: 24, yOffset: 3 },
+            { file: 'classsic/characterdog.png', scale: 0.036, radius: 24, yOffset: 3 },
             // Diğer Karakterler
-            { file: 'chracteralien.png', scale: 0.020, radius: 16, yOffset: 0 },
-            { file: 'chractercat.png', scale: 0.030, radius: 20, yOffset: -2 },
-            { file: 'chracterchef.png', scale: 0.100, radius: 30, yOffset: 2 },
+            { file: 'classsic/chracteralien.png', scale: 0.020, radius: 16, yOffset: 0 },
+            { file: 'classsic/chractercat.png', scale: 0.030, radius: 20, yOffset: -2 },
+            { file: 'classsic/chracterchef.png', scale: 0.100, radius: 30, yOffset: 2 },
             // Yeni Eklenen Karakterler
-            { file: 'characterfrog.png', scale: 0.058, radius: 36, yOffset: 0 }, // 1.1x büyütüldü (eski 0.053)
-            { file: 'charactercat3.png', scale: 0.100, radius: 25, yOffset: 0 }, // 1.1x küçültüldü
-            { file: 'charactercat2.png', scale: 0.200, radius: 44, yOffset: 0 }, // Daha da büyütüldü
-            { file: 'characterdog2.png', scale: 0.200, radius: 44, yOffset: 0 },
-            { file: 'charactersticth.png', scale: 0.180, radius: 40, yOffset: 0 } // Çok az küçültüldü
+            { file: 'classsic/characterfrog.png', scale: 0.058, radius: 36, yOffset: 0 }, // 1.1x büyütüldü (eski 0.053)
+            { file: 'classsic/charactercat3.png', scale: 0.100, radius: 25, yOffset: 0 }, // 1.1x küçültüldü
+            { file: 'classsic/charactercat2.png', scale: 0.200, radius: 44, yOffset: 0 }, // Daha da büyütüldü
+            { file: 'classsic/characterdog2.png', scale: 0.200, radius: 44, yOffset: 0 },
+            { file: 'classsic/charactersticth.png', scale: 0.180, radius: 40, yOffset: 0 } // Çok az küçültüldü
         ];
 
         // --- DOĞUM GÜNÜ PARTİ KARAKTERLERİ ---
@@ -885,17 +972,35 @@
             { file: 'party/partycharacterfrog.png', scale: 0.160, radius: 35, yOffset: 0 }, // 1.6x büyütüldü
             { file: 'party/partycharactersticth.png', scale: 0.200, radius: 35, yOffset: 0 } // 2.5x büyütüldü
         ];
+        const newYearCharConfigs = [
+            'karakter_yilbasi_seffaf.png',
+            'kurbase_yilbasi_seffaf.png',
+            'Noel Şapkalı Piksel Kedi.png',
+            'Noel Şapkalı Sevimli Mavi Uzaylı.png',
+            'Noel Şapkalı Uçan Kedi.png',
+            'Şirin Yılbaşı Şapkalı Pixelik Yavru.png'
+        ].map(file => ({ file: `New_year/${file}`, scale: 0.06, radius: 35, yOffset: 0 }));
+        const newYearParachuteConfigs = {
+            11: { file: 'red_parachute.png', width: 2098, height: 1918 },
+            12: { file: 'blue_parachute.png', width: 2098, height: 1918 },
+            13: { file: 'green_parachute.png', width: 2074, height: 1920 },
+            14: { file: 'pink_parachute.png', width: 2074, height: 1920 },
+            15: { file: 'purple_parachute.png', width: 2168, height: 1920 },
+            16: { file: 'yellow_parachute.png', width: 1950, height: 2048 },
+            17: { file: 'orange_parachute.png', width: 2048, height: 1970 },
+            18: { file: 'cyan_parachute.png', width: 2112, height: 1882 }
+        };
 
         // Manuel çizim için karakter resimlerini önceden yüklüyoruz
-        [...charConfigs, ...partyCharConfigs].forEach(cfg => {
+        [...charConfigs, ...partyCharConfigs, ...newYearCharConfigs].forEach(cfg => {
             let img = new Image();
             img.src = cfg.file;
             charImagesMap[cfg.file] = img;
         });
 
         let jetpackImg = new Image();
-        jetpackImg.src = 'jetback.png';
-        charImagesMap['jetback.png'] = jetpackImg;
+        jetpackImg.src = 'classsic/jetback.png';
+        charImagesMap['classsic/jetback.png'] = jetpackImg;
 
         // --- ÖNDEN YÜKLEME (PRELOAD): Paraşüt, zemin, havuz, helikopter, uçak ---
         // Bu görseller ilk kullanımda fizik döngüsü içinde yüklenirse donmaya (freeze) yol açar.
@@ -903,18 +1008,20 @@
         (function preloadAllAssets() {
             const filesToPreload = [
                 // Tüm paraşütler (15-18 arası büyük dosyalar — en kritikleri bunlar)
-                'parasut11.png', 'parasut12.png', 'parasut13.png', 'parasut14.png',
-                'parasut15.png', 'parasut16.png', 'parasut17.png', 'parasut18.png',
+                'classsic/parasut11.png', 'classsic/parasut12.png', 'classsic/parasut13.png', 'classsic/parasut14.png',
+                'classsic/parasut15.png', 'classsic/parasut16.png', 'classsic/parasut17.png', 'classsic/parasut18.png',
+                'New_year/new_year_pool.png', 'New_year/new_year_zemin.png',
+                ...Object.values(newYearParachuteConfigs).map(cfg => `New_year/${cfg.file}`),
                 // Zemin görselleri
-                'pixelgrass.png', 'pixelautumn.png', 'pixelice.png', 'pixelhell.png',
+                'classsic/pixelgrass.png', 'classsic/pixelautumn.png', 'classsic/pixelice.png', 'classsic/pixelhell.png',
                 // Havuz görselleri
-                'pixelpool.png', 'pixelpoolautumn.png', 'pixelpoolice.png', 'pixelpoolhell.png',
+                'classsic/pixelpool.png', 'classsic/pixelpoolautumn.png', 'classsic/pixelpoolice.png', 'classsic/pixelpoolhell.png',
                 // Helikopterler
-                'Helicopter1.png', 'Helicopter2.png', 'Helicopter3.png', 'Helicopter4.png',
-                'Helicopter5.png', 'Helicopter6.png', 'Helicopter7.png', 'Helicopter8.png',
-                'Helicopter9.png',
+                'classsic/Helicopter1.png', 'classsic/Helicopter2.png', 'classsic/Helicopter3.png', 'classsic/Helicopter4.png',
+                'classsic/Helicopter5.png', 'classsic/Helicopter6.png', 'classsic/Helicopter7.png', 'classsic/Helicopter8.png',
+                'classsic/Helicopter9.png',
                 // Uçaklar
-                'plane1.png', 'kinderplane2.png'
+                'classsic/plane1.png', 'classsic/kinderplane2.png'
             ];
             filesToPreload.forEach(file => {
                 const img = new Image();
@@ -994,6 +1101,8 @@
                 let baseChar;
                 if (isBirthdayMode) {
                     baseChar = partyCharConfigs[Math.floor(Math.random() * partyCharConfigs.length)];
+                } else if (isNewYearThemeActive()) {
+                    baseChar = newYearCharConfigs[Math.floor(Math.random() * newYearCharConfigs.length)];
                 } else {
                     baseChar = charConfigs[Math.floor(Math.random() * charConfigs.length)];
                 }
@@ -1033,7 +1142,8 @@
                     isDrunk: isDrunk,
                     isTarzan: isTarzan,
                     isFake: isFake,
-                    isMeteor: isMeteor
+                    isMeteor: isMeteor,
+                    isWinterDrop: Boolean(activeSceneTheme && activeSceneTheme.isWinter)
                 }
             });
 
@@ -1441,22 +1551,39 @@
                             body.plugin.parachuteOpening = true; // Açılış animasyonunu başlat
 
                             // Kullanıcının panelden seçtiği aktif paraşütler arasından rastgele birini seç
-                            let targetScale = 1.0;
+                            let targetScaleX = 1.0;
+                            let targetScaleY = 1.0;
 
                             if (isBirthdayMode) {
                                 body.render.sprite.texture = 'party/partybaloons.png';
-                                targetScale = 0.43; // 0.36'dan 1.2x daha büyütüldü
+                                targetScaleX = 0.43; // 0.36'dan 1.2x daha büyütüldü
+                                targetScaleY = 0.43;
+                            } else if (isNewYearThemeActive()) {
+                                const listToUse = activeParachutes.filter(parachuteNo => newYearParachuteConfigs[parachuteNo]);
+                                const parachuteNo = listToUse.length > 0
+                                    ? listToUse[Math.floor(Math.random() * listToUse.length)]
+                                    : 11;
+                                const parachute = newYearParachuteConfigs[parachuteNo];
+                                body.render.sprite.texture = `New_year/${parachute.file}`;
+                                targetScaleX = 0.15 * (1290 / parachute.width);
+                                targetScaleY = 0.15 * (1220 / parachute.height);
                             } else {
                                 const listToUse = activeParachutes.length > 0 ? activeParachutes : [11];
                                 const parasutNo = listToUse[Math.floor(Math.random() * listToUse.length)];
-                                body.render.sprite.texture = `parasut${parasutNo}.png`;
-                                targetScale = parasutNo >= 15 ? 0.15 : 1.0;
+                                body.render.sprite.texture = `classsic/parasut${parasutNo}.png`;
+                                targetScaleX = parasutNo >= 15 ? 0.15 : 1.0;
+                                targetScaleY = targetScaleX;
                             }
 
                             body.render.sprite.yOffset = 0.8; // Paraşütü karakterin üstüne taşır
 
-                            if (isSmallPool) targetScale *= 0.60;
-                            body.plugin.targetParachuteScale = targetScale;
+                            if (isSmallPool) {
+                                targetScaleX *= 0.60;
+                                targetScaleY *= 0.60;
+                            }
+                            body.plugin.targetParachuteScale = Math.max(targetScaleX, targetScaleY);
+                            body.plugin.targetParachuteScaleX = targetScaleX;
+                            body.plugin.targetParachuteScaleY = targetScaleY;
 
                             body.render.sprite.xScale = 0.02; // Animasyon için küçük başla
                             body.render.sprite.yScale = 0.02;
@@ -1507,15 +1634,17 @@
                         Matter.Body.applyForce(body, body.position, { x: swayForce, y: 0 });
 
                         // 2. Duruma Özel İşlemler
-                        const maxScale = body.plugin.targetParachuteScale || 1.0;
+                        const maxScaleX = body.plugin.targetParachuteScaleX || body.plugin.targetParachuteScale || 1.0;
+                        const maxScaleY = body.plugin.targetParachuteScaleY || body.plugin.targetParachuteScale || 1.0;
                         if (body.plugin.parachuteClosing) {
                             // Çarpışma Sonrası Kapanma Animasyonu (Hızlandırıldı)
                             if (body.render.sprite && body.render.sprite.texture) {
-                                body.render.sprite.xScale -= (0.15 * maxScale);
-                                body.render.sprite.yScale -= (0.15 * maxScale);
+                                body.render.sprite.xScale -= (0.15 * maxScaleX);
+                                body.render.sprite.yScale -= (0.15 * maxScaleY);
                                 body.render.opacity -= 0.2;
 
-                                if (body.render.sprite.xScale <= (0.1 * maxScale) || body.render.opacity <= 0) {
+                                if (body.render.sprite.xScale <= (0.1 * maxScaleX) ||
+                                    body.render.sprite.yScale <= (0.1 * maxScaleY) || body.render.opacity <= 0) {
                                     body.plugin.parachuteClosing = false;
                                     body.plugin.parachuteOpened = false;
                                     delete body.render.sprite.texture;
@@ -1527,15 +1656,15 @@
                         } else if (body.plugin.parachuteOpening) {
                             // İlk Açılma Animasyonu (Hızlandırıldı - Daha anında patlar)
                             if (body.render.sprite && body.render.sprite.texture) {
-                                body.render.sprite.xScale += (0.3 * maxScale);
-                                body.render.sprite.yScale += (0.3 * maxScale);
+                                body.render.sprite.xScale += (0.3 * maxScaleX);
+                                body.render.sprite.yScale += (0.3 * maxScaleY);
                                 body.render.opacity += 0.3;
 
                                 if (body.velocity.y > 1.5) Matter.Body.setVelocity(body, { x: body.velocity.x, y: 1.5 });
 
-                                if (body.render.sprite.xScale >= maxScale) {
-                                    body.render.sprite.xScale = maxScale;
-                                    body.render.sprite.yScale = maxScale;
+                                if (body.render.sprite.xScale >= maxScaleX && body.render.sprite.yScale >= maxScaleY) {
+                                    body.render.sprite.xScale = maxScaleX;
+                                    body.render.sprite.yScale = maxScaleY;
                                     body.render.opacity = 1;
                                     body.plugin.parachuteOpening = false;
                                 }
@@ -1798,7 +1927,7 @@
 
             // Havuzun merkezindeki su yüzeyine belirgin transparan "CrossWeq" yazısı
             // Sadece doğum günü (party) modu DEĞİLSE görünsün
-            if (typeof pool !== 'undefined' && pool && !isBirthdayMode) {
+            if (typeof pool !== 'undefined' && pool && !isBirthdayMode && !(activeSceneTheme && activeSceneTheme.isNewYear)) {
                 context.save();
                 context.textAlign = 'center';
                 context.textBaseline = 'middle';
@@ -1811,7 +1940,7 @@
                 // Küçük modda 2.5px aşağı alındı (-14 yerine -11.5)
                 const watermarkY = pool.position.y - (isSmallPool ? 11.5 : 14);
 
-                const isHellPool = pool.render && pool.render.sprite && pool.render.sprite.texture === 'pixelpoolhell.png';
+                const isHellPool = pool.render && pool.render.sprite && pool.render.sprite.texture === 'classsic/pixelpoolhell.png';
 
                 context.strokeStyle = 'rgba(0, 0, 0, 0.45)';
                 context.strokeText("CrossWeq", watermarkX, watermarkY);
@@ -1863,7 +1992,7 @@
 
                     // --- PARTİ IŞILTILI KUYRUK ÜRETİMİ ---
                     if (showTrail && !body.plugin.landed) {
-                        if (body.plugin.isMeteor) {
+                        if (body.plugin.isMeteor && !body.plugin.isWinterDrop) {
                             // Alev efektli, daha yoğun ve kırmızı tonlarda kuyruk
                             for (let m = 0; m < 2; m++) {
                                 trailParticles.push({
@@ -1887,7 +2016,7 @@
                                 vy: Math.random() * -1.5 - 0.5,  // Yukarıya (geriye) doğru uçuşma
                                 life: 1, // Yaşam süresi (Şeffaflık)
                                 size: Math.random() * 3 + 1.5, // Parçacık boyutu
-                                color: trailColors[Math.floor(Math.random() * trailColors.length)]
+                                color: body.plugin.isWinterDrop ? '#ffffff' : trailColors[Math.floor(Math.random() * trailColors.length)]
                             });
                         }
                     }
@@ -1901,7 +2030,7 @@
 
                         // Jetpack'i karakterden önce (arkasına) çiz
                         if (body.plugin.hasJetpack) {
-                            let jetpackImg = charImagesMap['jetback.png'];
+                            let jetpackImg = charImagesMap['classsic/jetback.png'];
                             if (jetpackImg && jetpackImg.complete && jetpackImg.naturalWidth > 0) {
                                 let jpScale = isSmallPool ? 0.045 : 0.075; // 0.075 * 0.60
                                 let jpWidth = jetpackImg.width * jpScale;
@@ -2395,6 +2524,15 @@
                 // Aktif oturumu sadece onu başlatan kişi (yayıncı ya da admin) kaldırabilir; diğerleri sıraya katılır.
                 const canLaunch = () => (modeOwner === 'admin') ? isAdmin : isBroadcaster();
                 const lowerMsg = message.toLowerCase();
+
+                const newYearCommand = lowerMsg.match(/^!newyear\s+(enable|disable|diasble)$/);
+                if (newYearCommand) {
+                    if (isBroadcaster()) {
+                        const enable = newYearCommand[1] === 'enable';
+                        if (!enable || isNewYearSeason()) setNewYearThemeEnabled(enable);
+                    }
+                    return;
+                }
 
                 const doReset = (tag) => {
                     clearCountdown();
@@ -2952,7 +3090,7 @@
 
             const heli = document.createElement('img');
             heli.className = 'droppool-vehicle';
-            heli.src = `Helicopter${heliNo}.png`;
+            heli.src = `classsic/Helicopter${heliNo}.png`;
             heli.style.position = 'absolute';
             heli.style.top = isSmallPool ? '12px' : '20px'; // 20 * 0.6
             heli.style.left = '-500px';
@@ -3010,9 +3148,9 @@
             const plane = document.createElement('img');
             plane.className = 'droppool-vehicle';
             if (typeof channelName !== 'undefined' && channelName.toLowerCase() === 'kafamkinder') {
-                plane.src = 'kinderplane2.png';
+                plane.src = 'classsic/kinderplane2.png';
             } else {
-                plane.src = 'plane1.png';
+                plane.src = 'classsic/plane1.png';
             }
             plane.style.position = 'absolute';
             plane.style.top = isSmallPool ? '30px' : '50px'; // 50 * 0.6
@@ -3101,11 +3239,11 @@
             const orjinalConfig = [...charConfigs];
             charConfigs.length = 0;
             charConfigs.push(
-                { file: 'characterfrog.png', scale: 0.053, radius: 36, yOffset: 0 },
-                { file: 'charactercat3.png', scale: 0.110, radius: 28, yOffset: 0 },
-                { file: 'charactercat2.png', scale: 0.200, radius: 44, yOffset: 0 },
-                { file: 'characterdog2.png', scale: 0.200, radius: 44, yOffset: 0 },
-                { file: 'charactersticth.png', scale: 0.180, radius: 40, yOffset: 0 }
+                { file: 'classsic/characterfrog.png', scale: 0.053, radius: 36, yOffset: 0 },
+                { file: 'classsic/charactercat3.png', scale: 0.110, radius: 28, yOffset: 0 },
+                { file: 'classsic/charactercat2.png', scale: 0.200, radius: 44, yOffset: 0 },
+                { file: 'classsic/characterdog2.png', scale: 0.200, radius: 44, yOffset: 0 },
+                { file: 'classsic/charactersticth.png', scale: 0.180, radius: 40, yOffset: 0 }
             );
 
             let count = 0;

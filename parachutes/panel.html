@@ -1101,13 +1101,14 @@
                     <li><strong class="text-[#F2F4F7]">Puanlama Sistemi:</strong> Havuzun tam merkezine düşenler 100 puan alır, merkezden kenarlara doğru uzaklaştıkça puan 0'a kadar düşer. En iyi puanları toplayanlar lider tablosunda yerini alır!</li>
                     <li><strong class="text-[#F2F4F7]">Rastgele Temalar:</strong> Seçtiğiniz temalar arasından her yeni atlayışta farklı bir arkaplan ve havuz gelir.</li>
                     <li><strong class="text-[#F2F4F7]">Twitch Desteği:</strong> Platform olarak Twitch ya da Kick + Twitch seçildiğinde Twitch chat'i de dinlenir. Tüm komutlar ve Twitch emote'ları (ilk emote düşen karakter olur) aynı şekilde çalışır. Kick + Twitch modunda iki platformdaki izleyiciler aynı oyunda, aynı sıralama ve toplu atlayış kuyruğunda birleşir. Yayıncı komutlarını iki platformdaki yayıncı hesabı da kullanabilir (admin komutları sadece Kick'te çalışır).</li>
-                    <li><strong class="text-[#F2F4F7]">Karakter Efekti:</strong> Düşen her karakterin arkasında onu takip eden ışıltılı ve renkli bir meteor izi efekti görünür.</li>
+                    <li><strong class="text-[#F2F4F7]">Karakter Efekti:</strong> Düşen her karakterin arkasında ışıltılı bir iz görünür; kış ve yılbaşı temalarında bu iz beyazdır.</li>
                 </ul>
 
                 <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-[#F2F4F7] mt-5">03 // Yayıncı Komutları (Sadece Yayıncı)</h3>
                 <ul class="list-disc pl-5 space-y-1.5 text-[#9AA2B0]">
                     <li><code>!droptogether</code> veya <code>!droptogether [saniye]</code> - Toplu atlayış kuyruğunu başlatır. Örneğin <code>!droptogether 100</code> yazılırsa 100 saniye sonra devasa uçak otomatik kalkar ve yayıncı da dahil sıradaki herkes aynı anda atlar. Sayı yazılmazsa yayıncı atlama komutunu (<code>${cmd}</code>) yazana kadar sırayı toplar ve o an kaldırır.</li>
                     <li><code>!meteor</code> veya <code>!meteor [saniye]</code> - Meteor Yağmuru modunu başlatır (örn: <code>!meteor 60</code>). Herkes paraşütsüz, alevler içinde göktaşı gibi hızla düşer.</li>
+                    <li><code>!newyear enable</code> / <code>!newyear disable</code> - Yayıncı, 1 Aralık-5 Ocak arasında yılbaşı temasını açıp kapatabilir. Tarih aralığı bitince tema otomatik kapanır; doğum günü teması önceliklidir. Sohbet duyurusu için Worker güncellemesi ayrıca dağıtılmalıdır.</li>
                     <li><code>!resetdrop</code> - Chat'ten yazıldığında süreli atlayışı, kuyruğu ve bekleme sürelerini (cooldown) anında iptal edip sahneyi temizler.</li>
                     <li><code>!resetdroplist</code> (veya <code>!resetlist</code>) - Canlı yayın ilk 5 sıralamasını (ekran ve bot) anında sıfırlar.</li>
                     <li><code>!resetdropall</code> (veya <code>!resetstats</code>) - Kanal içi tüm izleyici skorlarını, Top 10'u, canlı sıralamayı ve log geçmişini sıfırlar (hesap/bot ve genel toplam atlayış sayacı korunur).</li>
@@ -1122,6 +1123,7 @@
                     <li><code>${cmd}help</code> (veya <code>!help</code>) - Yayıncı yardım rehberini sohbete yazar (herkes yazabilir).</li>
                     <li><code>!global</code> - Genel Sıralama web sayfası linkini sohbete gönderir (yalnızca genel sıralamaya onay veren kanallarda aktif).</li>
                     <li><strong class="text-[#F2F4F7]">Yayıncı Bot Kontrolü:</strong> <code>!droppoolbot enable</code> ve <code>!droppoolbot disable</code> ile bot chate bağlanır/kapatılır.</li>
+                    <li><strong class="text-[#F2F4F7]">Yılbaşı Teması:</strong> Yayıncı <code>!newyear enable</code> / <code>!newyear disable</code> ile 1 Aralık-5 Ocak arasında temayı açıp kapatabilir. Sohbet duyurusu için Worker güncellemesi ayrıca dağıtılmalıdır; doğum günü teması önceliklidir.</li>
                     <li><strong class="text-[#F2F4F7]">Yayıncı Yardım Rehberleri:</strong> <code>!droptogetherhelp</code>, <code>!meteorhelp</code>, <code>!resetdrophelp</code> ve <code>!resetdroplisthelp</code> komutları ilgili modun nasıl çalıştığını ayrıntılı açıklar.</li>
                 </ul>
 
@@ -1164,13 +1166,14 @@
                     <li><strong class="text-[#F2F4F7]">Scoring System:</strong> Viewers who land in the dead center of the pool get 100 points, and the score decreases down to 0 the further away they land from the center. The highest scorers secure a spot on the leaderboard!</li>
                     <li><strong class="text-[#F2F4F7]">Random Themes:</strong> A random background and pool from your selected themes appears with every new drop session.</li>
                     <li><strong class="text-[#F2F4F7]">Twitch Support:</strong> When you pick Twitch or Kick + Twitch as the platform, Twitch chat is listened to as well. All commands and Twitch emotes (the first emote becomes the falling character) work the same way. In Kick + Twitch mode viewers from both platforms share the same game, leaderboard and group drop queue. The streamer's account on either platform can use the streamer commands (admin commands only work on Kick).</li>
-                    <li><strong class="text-[#F2F4F7]">Character Effect:</strong> Every falling character leaves a glowing, colorful meteor trail effect behind them.</li>
+                    <li><strong class="text-[#F2F4F7]">Character Effect:</strong> Every falling character leaves a glowing trail; it turns white in the winter and New Year themes.</li>
                 </ul>
 
                 <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-[#F2F4F7] mt-5">03 // Broadcaster Commands (Broadcaster Only)</h3>
                 <ul class="list-disc pl-5 space-y-1.5 text-[#9AA2B0]">
                     <li><code>!droptogether</code> or <code>!droptogether [seconds]</code> - Starts Queue Mode. E.g. typing <code>!droptogether 100</code> drops everyone after 100 seconds automatically including the streamer. If no number is given, it waits until the broadcaster types <code>${cmd}</code>.</li>
                     <li><code>!meteor</code> or <code>!meteor [seconds]</code> - Starts Meteor Shower mode with optional duration (e.g. <code>!meteor 60</code>). Everyone drops without parachutes like blazing fire meteors.</li>
+                    <li><code>!newyear enable</code> / <code>!newyear disable</code> - The broadcaster can toggle the New Year theme from December 1 through January 5. It turns off automatically after the season; the birthday theme takes priority. Chat announcements require the matching Worker update to be deployed separately.</li>
                     <li><code>!resetdrop</code> - Cancels any ongoing timed drop or queue immediately, clears cooldowns, and resets the scene.</li>
                     <li><code>!resetdroplist</code> (or <code>!resetlist</code>) - Instantly resets the live stream top 5 leaderboard (screen &amp; bot).</li>
                     <li><code>!resetdropall</code> (or <code>!resetstats</code>) - Resets all channel viewer scores, Top 10, live leaderboard, and log history (account/bot and global total drops are preserved).</li>
@@ -1185,6 +1188,7 @@
                     <li><code>${cmd}help</code> (or <code>!help</code>) - Displays the broadcaster help guide (can be typed by anyone).</li>
                     <li><code>!global</code> - Posts the Global Leaderboard URL into chat (active only for opted-in channels).</li>
                     <li><strong class="text-[#F2F4F7]">Broadcaster Bot Toggle:</strong> <code>!droppoolbot enable</code> and <code>!droppoolbot disable</code> turn the chatbot on or off.</li>
+                    <li><strong class="text-[#F2F4F7]">New Year Theme:</strong> The broadcaster can use <code>!newyear enable</code> / <code>!newyear disable</code> from December 1 through January 5. Chat announcements require the matching Worker update to be deployed separately; the birthday theme takes priority.</li>
                     <li><strong class="text-[#F2F4F7]">Broadcaster Help Guides:</strong> <code>!droptogetherhelp</code>, <code>!meteorhelp</code>, <code>!resetdrophelp</code>, and <code>!resetdroplisthelp</code> explain how each mode works in detail.</li>
                 </ul>
 
@@ -1835,10 +1839,10 @@
         });
 
         const themes = [
-            { id: 0, name: 'İlkbahar', poolImg: 'pixelpool.png', bgImg: 'pixelgrass.png', bgPos: 'center calc(100% + 55px)', color: '#22c55e' }, // Yeşil
-            { id: 1, name: 'Sonbahar', poolImg: 'pixelpoolautumn.png', bgImg: 'pixelautumn.png', bgPos: 'center calc(100% + 95px)', color: '#d97706' }, // Turuncu/Kahve
-            { id: 2, name: 'Kış', poolImg: 'pixelpoolice.png', bgImg: 'pixelice.png', bgPos: 'center calc(100% + 32px)', color: '#38bdf8' }, // Buz Mavisi
-            { id: 3, name: 'Cehennem', poolImg: 'pixelpoolhell.png', bgImg: 'pixelhell.png', bgPos: 'center calc(100% + 79px)', color: '#ef4444' } // Kırmızı
+            { id: 0, name: 'İlkbahar', poolImg: 'classsic/pixelpool.png', bgImg: 'classsic/pixelgrass.png', bgPos: 'center calc(100% + 55px)', color: '#22c55e' }, // Yeşil
+            { id: 1, name: 'Sonbahar', poolImg: 'classsic/pixelpoolautumn.png', bgImg: 'classsic/pixelautumn.png', bgPos: 'center calc(100% + 95px)', color: '#d97706' }, // Turuncu/Kahve
+            { id: 2, name: 'Kış', poolImg: 'classsic/pixelpoolice.png', bgImg: 'classsic/pixelice.png', bgPos: 'center calc(100% + 32px)', color: '#38bdf8' }, // Buz Mavisi
+            { id: 3, name: 'Cehennem', poolImg: 'classsic/pixelpoolhell.png', bgImg: 'classsic/pixelhell.png', bgPos: 'center calc(100% + 79px)', color: '#ef4444' } // Kırmızı
         ];
 
         const parachuteData = [
@@ -1897,7 +1901,7 @@
                         <div class="p-card sub-card spotlight-card rounded-xl p-3 flex items-center justify-between gap-3 transition-all duration-200 ease-expo active:scale-[0.99] opacity-45 grayscale-[60%] peer-checked:opacity-100 peer-checked:grayscale-0">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-11 h-11 rounded-lg bg-[#13161C] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="parasut${p.id}.png" alt="${p.name}" class="w-8 h-8 object-contain transition-transform duration-300 ease-expo group-hover:scale-105">
+                                    <img src="classsic/parasut${p.id}.png" alt="${p.name}" class="w-8 h-8 object-contain transition-transform duration-300 ease-expo group-hover:scale-105">
                                 </div>
                                 <span class="parachute-name text-sm font-semibold select-none text-[#D5DBE3] peer-checked:text-[#F2F4F7] truncate">${p.name}</span>
                             </div>
@@ -2388,10 +2392,10 @@
 
         /* YUKARIDAN DÜŞEN KARAKTERLER SİSTEMİ */
         const charImages = [
-            'characterdog.png', 'characterhurt.png', 'chracteralien.png',
-            'chractercat.png', 'chracterchef.png', 'characterfrog.png',
-            'charactercat3.png', 'charactercat2.png', 'characterdog2.png',
-            'charactersticth.png'
+            'classsic/characterdog.png', 'classsic/characterhurt.png', 'classsic/chracteralien.png',
+            'classsic/chractercat.png', 'classsic/chracterchef.png', 'classsic/characterfrog.png',
+            'classsic/charactercat3.png', 'classsic/charactercat2.png', 'classsic/characterdog2.png',
+            'classsic/charactersticth.png'
         ];
 
         function spawnFallingChar(isInitial = false) {
