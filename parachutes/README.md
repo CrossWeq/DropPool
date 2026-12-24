@@ -72,8 +72,8 @@
 
 | Komut | Tür | Açıklama |
 |---|---|---|
-| `!atla` | Oyun | Standart paraşütlü atlayış. |
-| `!atla duo @kullanıcı` | Oyun | **İkili atlayış:** Sen ve etiketlediğin kişi iple bağlı olarak birlikte atlarsınız. |
+| `!atla` | Oyun | Standart paraşütlü atlayış. Kick atlayışları imzalı sohbet olayıyla doğrulanır; 3 saniye içindeki tekrarlar ve düzenli aralıklarla yazılan otomatik komutlar engellenir. |
+| `!atla duo @kullanıcı` | Oyun | **İkili atlayış:** İkiniz iple bağlı atlarsınız. Etiketlenen kişinin aynı yayında en az bir kez atlama komutunu yazmış olması gerekir. |
 | `!atla [emote]` | Oyun | Komutla birlikte atılan Kick/Twitch emote'u ekranda düşen karakter olur. |
 | `!atla dive` | Oyun | Helikopterden paraşütsüz, havada dönerek çılgın bir dalış yapar. |
 | `!atla drunk` | Oyun | Sarhoş gibi rastgele sağa sola savrularak aşağı düşer. |
@@ -86,7 +86,6 @@
 | `!atlakomutlar` / `!atlakomutları` | Bot | Botu ve oyunu tetikleyen tüm interaktif komutları sohbete döker. |
 | `!atlahelp` (veya `!help`) | Bot | Yayıncı yardım komutlarını listeler (Herkes yazabilir). |
 | `!global` | Bot | DropPool Genel Sıralama bağlantısını sohbete gönderir *(yalnızca genel sıralamaya onay veren kanallarda aktif)*. |
-| `!crossweq` | Bot | DropPool Kurulum Paneli bağlantısını sohbete gönderir. |
 
 **🇹🇷 Yayıncı Komutları *(Sadece Yayıncı)*:**
 
@@ -109,8 +108,8 @@
 
 | Command | Type | Description |
 |---|---|---|
-| `!drop` | Game | Standard parachute drop. |
-| `!drop duo @username` | Game | **Duo drop:** Jump together tied with a rope; both score separately. |
+| `!drop` | Game | Standard parachute drop. Kick jumps are verified against signed chat events; repeats within 3 seconds and regularly timed automated commands are blocked. |
+| `!drop duo @username` | Game | **Duo drop:** Jump together tied with a rope; both score separately. The tagged user must have typed the drop command at least once in the same stream. |
 | `!drop [emote]` | Game | Kick/Twitch emote becomes the falling character on screen. |
 | `!drop dive` | Game | Drops from a helicopter without a parachute, spinning wildly. |
 | `!drop drunk` | Game | Falls down swaying left and right randomly like a drunk jumper. |
@@ -123,7 +122,6 @@
 | `!dropcommands` | Bot | Posts all game and bot commands into chat. |
 | `!drophelp` (or `!help`) | Bot | Displays broadcaster help menu (can be used by anyone). |
 | `!global` | Bot | Posts the Global Leaderboard URL into chat *(active only for opted-in channels)*. |
-| `!crossweq` | Bot | Posts the setup panel URL into chat. |
 
 **🇬🇧 Streamer Commands *(Streamer Only)*:**
 

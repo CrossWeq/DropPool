@@ -588,7 +588,6 @@
                                             <code id="botCmdList" class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlalist</code>
                                             <code id="botCmdTop" class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlatop</code>
                                             <code id="botCmdHelp" class="text-[#F2F4F7] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlahelp</code>
-                                            <code class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!crossweq</code>
                                         </div>
                                         <div class="text-[#D5DBE3] flex flex-wrap items-center gap-1">
                                             <span class="font-mono text-[#9AA2B0] font-bold mr-1" data-i18n="botStreamerGroup">Yayıncıya Özel:</span>
@@ -667,7 +666,6 @@
                                     <code id="twBotCmdList" class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlalist</code>
                                     <code id="twBotCmdTop" class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlatop</code>
                                     <code id="twBotCmdHelp" class="text-[#F2F4F7] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!atlahelp</code>
-                                    <code class="text-[#F5A623] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!crossweq</code>
                                     <code class="text-[#4ADE80] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!droptogether [sn]</code>
                                     <code class="text-[#4ADE80] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!meteor [sn]</code>
                                     <code class="text-[#4ADE80] bg-[#171A21] border border-white/[0.08] rounded-md px-1.5 py-0.5 font-mono">!resetdroplist</code>
@@ -678,7 +676,7 @@
                         <div class="flex items-start gap-2 bg-[#0D0F13] border border-white/[0.06] rounded-lg p-2.5">
                             <span class="font-mono text-[10px] font-bold text-[#F5A623] shrink-0">NOTE</span>
                             <p class="text-[#9AA2B0] text-[10.5px] leading-relaxed" data-i18n="twBotDuoNote">
-                                Twitch'te Duo atlayış için etiketlenen kişinin o yayında herhangi bir mesaj yazmış olması yeterlidir (Kick'te ! ile başlayan bir mesaj gerekir).
+                                Duo atlayış için etiketlenen kişinin bu yayında en az bir kez atlama komutunu yazmış olması gerekir.
                             </p>
                         </div>
                     </div>
@@ -1020,7 +1018,7 @@
             twBotStep1: { tr: "Susturmak / tekrar açmak için Twitch sohbetine yazın:", en: "To mute / re-enable, type in Twitch chat:" },
             twBotStep2: { tr: "Tamamen kaldırmak için:", en: "To remove completely:" },
             twBotStep3: { tr: "Botu Tetikleyen Komutlar (Kick ile aynı):", en: "Commands That Trigger the Bot (same as Kick):" },
-            twBotDuoNote: { tr: "Twitch'te Duo atlayış için etiketlenen kişinin o yayında herhangi bir mesaj yazmış olması yeterlidir (Kick'te ! ile başlayan bir mesaj gerekir).", en: "On Twitch, the tagged person only needs to have sent any message in the stream for a Duo drop (on Kick, a message starting with ! is required)." },
+            twBotDuoNote: { tr: "Duo atlayış için etiketlenen kişinin bu yayında en az bir kez atlama komutunu yazmış olması gerekir.", en: "For a Duo drop, the tagged person must have typed the drop command at least once in the current stream." },
             twBotNote: { tr: "⚠️ Açma/kapatma komutlarını sadece yayıncı kullanabilir. Bot istemiyorsanız bağlamanız gerekmez; oyun Twitch'te botsuz da %100 çalışır.", en: "⚠️ Only the broadcaster can use enable/disable commands. If you don't want the bot, you don't need to connect it; the game runs 100% on Twitch without it." },
             poolSizeTitle: { tr: "Oyun Boyutu", en: "Game Size" },
             poolSizeDesc: { tr: "Havuzun, karakterlerin ve tüm objelerin ekrandaki büyüklüğünü ayarlayın.", en: "Adjust the screen size of the pool, characters, and all objects." },
@@ -1093,7 +1091,7 @@
                 <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-[#F2F4F7] mt-5">02 // Özellikler ve İzleyici Komutları</h3>
                 <ul class="list-disc pl-5 space-y-1.5 text-[#9AA2B0]">
                     <li><strong class="text-[#F2F4F7]">Paraşütlü Atlayış:</strong> <code>${cmd}</code> yazıldığında standart bir paraşüt atlayışı gerçekleşir.</li>
-                    <li><strong class="text-[#F2F4F7]">İkili Atlayış (Duo):</strong> <code>${cmd} duo @kullanıcı</code> yazıldığında sen ve etiketlediğin kişi ince bir iple bağlı şekilde birlikte atlarsınız. İp gerildiğinde ikiniz birbirinizi çekersiniz. İkiniz de normal atlayış yapmış sayılır ve ayrı ayrı puan alırsınız. Etiketlenen kişi o oturumda chat'te daha önce yazmış olmalıdır (Kick'te bunun için en az bir komut yazmış olması gerekir); yoksa sadece sen atlarsın.</li>
+                    <li><strong class="text-[#F2F4F7]">İkili Atlayış (Duo):</strong> <code>${cmd} duo @kullanıcı</code> yazıldığında sen ve etiketlediğin kişi ince bir iple bağlı şekilde birlikte atlarsınız. İp gerildiğinde ikiniz birbirinizi çekersiniz. İkiniz de normal atlayış yapmış sayılır ve ayrı ayrı puan alırsınız. Etiketlenen kişinin o yayında en az bir kez <code>${cmd}</code> yazmış olması gerekir; yoksa sadece sen atlarsın.</li>
                     <li><strong class="text-[#F2F4F7]">Animasyonlu Kick Emotları:</strong> Sohbette <code>${cmd} [emote]</code> yazıldığında, izleyicinin attığı Kick emote'u (GIF/WEBP dahil) ekranda düşen bir karakter olur!</li>
                     <li><strong class="text-[#F2F4F7]">Helikopter Dalışı (Dive):</strong> <code>${cmd} dive</code> yazıldığında, izleyici paraşütsüz şekilde havada dönerek helikopterden atlar.</li>
                     <li><strong class="text-[#F2F4F7]">Sarhoş Atlayış (Drunk):</strong> <code>${cmd} drunk</code> yazıldığında, izleyici ne yapacağı belli olmayan rastgele hareketlerle sarhoş gibi aşağı düşer.</li>
@@ -1123,7 +1121,6 @@
                     <li><code>${cmd}komutlar</code> veya <code>!dropcommands</code> - DropPool oyun ve bot komutlarının tümünü sohbete döker.</li>
                     <li><code>${cmd}help</code> (veya <code>!help</code>) - Yayıncı yardım rehberini sohbete yazar (herkes yazabilir).</li>
                     <li><code>!global</code> - Genel Sıralama web sayfası linkini sohbete gönderir (yalnızca genel sıralamaya onay veren kanallarda aktif).</li>
-                    <li><code>!crossweq</code> - DropPool Kurulum Paneli web sitesi linkini sohbete gönderir.</li>
                     <li><strong class="text-[#F2F4F7]">Yayıncı Bot Kontrolü:</strong> <code>!droppoolbot enable</code> ve <code>!droppoolbot disable</code> ile bot chate bağlanır/kapatılır.</li>
                     <li><strong class="text-[#F2F4F7]">Yayıncı Yardım Rehberleri:</strong> <code>!droptogetherhelp</code>, <code>!meteorhelp</code>, <code>!resetdrophelp</code> ve <code>!resetdroplisthelp</code> komutları ilgili modun nasıl çalıştığını ayrıntılı açıklar.</li>
                 </ul>
@@ -1187,7 +1184,6 @@
                     <li><code>${cmd}commands</code> or <code>!dropcommands</code> - Lists all interactive game and bot commands.</li>
                     <li><code>${cmd}help</code> (or <code>!help</code>) - Displays the broadcaster help guide (can be typed by anyone).</li>
                     <li><code>!global</code> - Posts the Global Leaderboard URL into chat (active only for opted-in channels).</li>
-                    <li><code>!crossweq</code> - Posts the DropPool setup panel link into chat.</li>
                     <li><strong class="text-[#F2F4F7]">Broadcaster Bot Toggle:</strong> <code>!droppoolbot enable</code> and <code>!droppoolbot disable</code> turn the chatbot on or off.</li>
                     <li><strong class="text-[#F2F4F7]">Broadcaster Help Guides:</strong> <code>!droptogetherhelp</code>, <code>!meteorhelp</code>, <code>!resetdrophelp</code>, and <code>!resetdroplisthelp</code> explain how each mode works in detail.</li>
                 </ul>

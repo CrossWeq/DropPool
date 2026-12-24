@@ -1084,17 +1084,28 @@
             return character;
         }
 
-        // --- OTURUMDA CHAT'TE GÖRÜLEN KULLANICILAR (sadece tarayıcı belleğinde, sunucuya hiçbir şey gönderilmez) ---
-        // Anahtar: küçük harfli ad, değer: görünen ad. Tavan sınırı aşılınca en eski kayıt silinir (bellek şişmez).
-        const knownChatters = new Map();
+        // --- OTURUMDA GERÇEK ATLAMA KOMUTU YAZAN KULLANICILAR ---
+        const knownDropParticipants = new Map();
         const KNOWN_CHATTERS_MAX = 3000;
-        function rememberChatter(name) {
-            if (!name) return;
+        function isBaseJumpCommand(message) {
+            const raw = String(message || '').trim().toLowerCase();
+            const bases = Array.from(new Set([commandStr.toLowerCase(), '!drop'])).sort((a, b) => b.length - a.length);
+            for (const base of bases) {
+                if (raw !== base && !raw.startsWith(base + ' ') && !raw.startsWith(base + '[')) continue;
+                const remainder = raw.slice(base.length)
+                    .replace(/\[emote:\d+:[^\]]*\]/gi, '')
+                    .trim();
+                if (!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(remainder)) return true;
+            }
+            return false;
+        }
+        function rememberDropParticipant(name, message) {
+            if (!name || !isBaseJumpCommand(message)) return;
             const key = String(name).toLowerCase();
-            knownChatters.delete(key); // yeniden ekleyerek 'en son görülen' sırasına al
-            knownChatters.set(key, String(name));
-            if (knownChatters.size > KNOWN_CHATTERS_MAX) {
-                knownChatters.delete(knownChatters.keys().next().value);
+            knownDropParticipants.delete(key);
+            knownDropParticipants.set(key, String(name));
+            if (knownDropParticipants.size > KNOWN_CHATTERS_MAX) {
+                knownDropParticipants.delete(knownDropParticipants.keys().next().value);
             }
         }
 
@@ -2271,7 +2282,7 @@
 
             console.log(`Kick chat bağlantısı kuruluyor... Kanal: ${channelName}`);
 
-            // Doğrudan Kick Chatroom Pusher + Worker Pusher çift hat geldiğinde aynı mesajın iki kez atlamasını engeller
+            // Worker Pusher mesaj tekrarlarını atlar.
             const seenKickMessages = new Map();
             const shouldProcessKickMessage = (msgId, username, message) => {
                 const now = Date.now();
@@ -2288,84 +2299,8 @@
                 return true;
             };
 
-            // 1) Doğrudan Kick Chatroom Pusher bağlantısı (Webhook gecikse veya düşse bile sıfır gecikmeli atlayış)
-            (async function startDirectKickListener() {
-                try {
-                    const v2Res = await fetch(`https://kick.com/api/v2/channels/${encodeURIComponent(channelName)}`);
-                    if (!v2Res.ok) return;
-                    const v2Data = await v2Res.json();
-                    const v2UserId = v2Data && v2Data.user_id;
-                    const chatroomId = v2Data && v2Data.chatroom && v2Data.chatroom.id;
-                    if (!broadcasterId && v2UserId) {
-                        broadcasterId = String(v2UserId);
-                    }
-                    if (!chatroomId) return;
-
-                    console.log(`[Kick Direct] Chatroom Pusher bağlanıyor... Chatroom ID: ${chatroomId}`);
-                    const directPusher = new Pusher('32cbd69e4b950bf97679', {
-                        cluster: 'us2',
-                        forceTLS: true
-                    });
-                    directPusher.connection.bind('connected', () => {
-                        console.log('[Kick Direct] Pusher WebSocket BAĞLANDI! Sohbet anlık dinleniyor...');
-                    });
-                    const roomCh = directPusher.subscribe(`chatrooms.${chatroomId}.v2`);
-                    roomCh.bind('App\\Events\\ChatMessageEvent', (rawData) => {
-                        try {
-                            let eventData = rawData;
-                            if (typeof rawData === 'string') eventData = JSON.parse(rawData);
-                            if (eventData && typeof eventData.data === 'string') eventData = JSON.parse(eventData.data);
-                            if (!eventData) return;
-
-                            const message = (eventData.content || '').trim();
-                            if (!message || (!message.startsWith('!') && !message.startsWith('/'))) return;
-
-                            const msgId = eventData.id || null;
-                            const senderObj = eventData.sender || {};
-                            const username = senderObj.username || senderObj.slug;
-                            if (!username) return;
-
-                            const senderUserId = senderObj.id || senderObj.user_id || null;
-                            const badges = (senderObj.identity && Array.isArray(senderObj.identity.badges)) ? senderObj.identity.badges : [];
-                            const isBroadcasterFlag = badges.some(b => b && b.type === 'broadcaster') ||
-                                Boolean(senderUserId && broadcasterId && String(senderUserId) === String(broadcasterId));
-
-                            if (!shouldProcessKickMessage(msgId, username, message)) return;
-
-                            processChat({ message, username, senderUserId, isBroadcasterFlag, isAdmin: false, broadcasterId, source: 'kick' });
-
-                            // Bot komutunu Worker'a da anlık ilet (Webhook gecikse bile chatbot hemen yanıt versin)
-                            if (broadcasterId && message.startsWith('!')) {
-                                fetch(`${KICK_API_WORKER}/kick/bot/command`, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({
-                                        id: broadcasterId,
-                                        channel: channelName,
-                                        message_id: msgId,
-                                        content: message,
-                                        sender: {
-                                            username,
-                                            slug: senderObj.slug || username,
-                                            user_id: senderUserId,
-                                            is_broadcaster: isBroadcasterFlag
-                                        }
-                                    })
-                                }).catch(() => {});
-                            }
-                        } catch (e) {
-                            console.error('[Kick Direct] Mesaj işlenirken hata:', e);
-                        }
-                    });
-                } catch (e) {
-                    console.warn('[Kick Direct] Bağlantı kurulamadı (Worker Pusher yedek olarak devrede):', e);
-                }
-            })();
-
-            // 2) Worker aboneliği yukarıdaki tek /subscribe isteğinde tamamlandı (çift istek ve 429 hız sınırı önlendi)
-
             try {
-                // --- Canlı Pusher WebSocket Bağlantısı (Kotasız ve Anlık) ---
+                // --- İmzalı Kick webhook'undan Worker'a aktarılan sohbet mesajları ---
                 const pusherConfig = (subscribeData && subscribeData.pusher) || {
                     key: 'f42163022b68a9746049',
                     cluster: 'eu',
@@ -2414,10 +2349,10 @@
                         // is_admin bayrağını sadece imzalı webhook'u doğrulayan Worker üretir (ADMIN_KICK_USERS)
                         const isAdmin = senderObj.is_admin === true;
 
-                        if (!message || !username) return;
+                        if (!message || !username || senderObj.kick_verified !== true) return;
                         const isAdminBypass = isAdmin && /^!admin/i.test(message);
                         if (!shouldProcessKickMessage(eventData.message_id || null, username, message) && !isAdminBypass) return;
-                        processChat({ message, username, senderUserId, isBroadcasterFlag, isAdmin, broadcasterId, source: 'kick' });
+                        processChat({ message, username, senderUserId, isBroadcasterFlag, isAdmin, broadcasterId, source: 'kick', kickVerified: true });
                     } catch (e) {
                         console.error('Mesaj işlenirken hata:', e);
                     }
@@ -2432,6 +2367,7 @@
         function processChat(ctx) {
             try {
                 const { message, username, senderUserId, isBroadcasterFlag, isAdmin, broadcasterId } = ctx;
+                if (ctx.source === 'kick' && ctx.kickVerified !== true) return;
                 console.log(`[Chat${ctx.source ? ':' + ctx.source : ''}] ${username}: ${message}`);
 
                 // Bot hesapları asla oyuna veya toplu atlama sırasına giremez
@@ -2445,7 +2381,7 @@
                 // Botun kendi yardım/bilgi yanıtlarını (özellikle yayıncı hesabından gönderilen Twitch mesajlarını) komut olarak işleme
                 if (/^!(droptogether|meteor|resetdrop|resetdroplist)\s*\((Yayıncıya özel|Broadcaster only)\):/i.test(message)) return;
 
-                rememberChatter(username);
+                rememberDropParticipant(username, message);
 
                 // Yayıncı doğrulama (benzer isimli sahte hesaplara karşı sadece ID/bayrak güvenilir):
                 // 1. Kaynaktan gelen is_broadcaster bayrağı varsa sadece ona güvenilir
@@ -2629,22 +2565,22 @@
                             const partnerEmoteUrl = emoteList[1] || null;
 
                             let targetKey = withMatch[1].toLowerCase();
-                            let targetName = knownChatters.get(targetKey);
+                            let targetName = knownDropParticipants.get(targetKey);
                             // Bitişik yazılmış metin/emote durumları için bilinen kullanıcı adlarıyla en uzun önek (prefix) eşleşmesi
                             if (!targetName) {
                                 let bestKey = null;
-                                for (const k of knownChatters.keys()) {
+                                for (const k of knownDropParticipants.keys()) {
                                     if (targetKey.startsWith(k) && (!bestKey || k.length > bestKey.length)) {
                                         bestKey = k;
                                     }
                                 }
                                 if (bestKey) {
                                     targetKey = bestKey;
-                                    targetName = knownChatters.get(bestKey);
+                                    targetName = knownDropParticipants.get(bestKey);
                                 }
                             }
 
-                            console.log(`[Tandem] ${username} -> @${targetKey} | listede: ${Boolean(targetName)} | emotes: ${emoteList.length} | liste boyutu: ${knownChatters.size}`);
+                            console.log(`[Tandem] ${username} -> @${targetKey} | atlama komutu yazdı: ${Boolean(targetName)} | emotes: ${emoteList.length} | liste boyutu: ${knownDropParticipants.size}`);
                             if (targetName && targetKey !== username.toLowerCase()) {
                                 // Her ikisi de normal '!atla' yazmış gibi sayılır (log + atlayış sayısı +1)
                                 addDropPoolLog(username, 'ATLAYIŞ', 'Normal atlayış başlattı.');
