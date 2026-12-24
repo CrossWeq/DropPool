@@ -2079,6 +2079,7 @@
                     const visualRadius = (body.circleRadius || 30) - (body.plugin.charYOffset || 0);
                     const nameOffsetY = (isLeader ? (visualRadius + (isSmallPool ? 17 : 28)) : (visualRadius + (isSmallPool ? 11 : 18))) + (body.plugin.nameYOffset || 0);
                     const baseNameY = body.position.y - nameOffsetY;
+                    if (baseNameY < (isSmallPool ? 20 : 32)) continue;
 
                     labelItems.push({
                         body,
