@@ -447,6 +447,7 @@
             colRecordScore: { tr: 'Rekor Puan', en: 'Record Score' },
             backList: { tr: 'Listeye Dön', en: 'Back to List' },
             openChannel: { tr: 'Kanala Git ↗', en: 'Visit Channel ↗' },
+            channelRank: { tr: 'Yayıncı sırası', en: 'Streamer rank' },
             topJumpersTitle: { tr: 'Bu Kanalda En Çok Atlayış Yapan İlk 5 Kişi', en: 'Top 5 Droppers in This Channel' },
             colPlayerJumps: { tr: 'Atlayış', en: 'Drops' },
             colPlayerMax: { tr: 'Max Puan', en: 'Max Score' },
@@ -626,9 +627,22 @@
 
         function channelLink(item) {
             const name = esc(item.channel || '-');
+            const detail = (cachedData && Array.isArray(cachedData.publicStreamers))
+                ? cachedData.publicStreamers.find(streamer =>
+                    streamer.channelSlug && streamer.channelSlug === item.channelSlug &&
+                    streamer.platform === item.platform)
+                : null;
+            if (detail) {
+                return `<button type="button" data-channel-id="${esc(detail.id)}" onclick="openPublicChannelDetail(this.dataset.channelId)" class="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-[#D5DBE3] hover:text-[#F5A623] underline decoration-dotted underline-offset-4 transition-colors">${name}</button>`;
+            }
             const href = externalChannelHref(item);
             if (!href) return `<span class="font-medium text-[#D5DBE3]">${name}</span>`;
             return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="font-medium text-[#D5DBE3] hover:text-[#F5A623] transition-colors">${name}</a>`;
+        }
+
+        function openPublicChannelDetail(id) {
+            switchTab('streamers');
+            openChannelDetail(id);
         }
 
         function renderGlobalTable(animate = true) {
@@ -781,6 +795,7 @@
                 closeChannelDetail();
                 return;
             }
+            const channelRank = list.findIndex(s => String(s.id) === String(id)) + 1;
             const locale = lang === 'tr' ? 'tr-TR' : 'en-US';
             const extLink = document.getElementById('detailExternalLink');
             const href = externalChannelHref(item);
@@ -796,6 +811,7 @@
                 <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
                     ${platformBadge(item.platform)}
                     <span class="text-lg sm:text-2xl font-bold text-[#F2F4F7]">${esc(item.channel)}</span>
+                    <span class="rounded-md border border-[#F5A623]/30 bg-[#F5A623]/10 px-2 py-1 font-mono text-[10px] font-bold text-[#F5A623]">${esc(i18n.channelRank[lang])} #${channelRank}</span>
                 </div>
                 <div class="grid grid-cols-2 sm:flex items-center gap-4 sm:gap-6 text-sm w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-white/[0.07]">
                     <div>
