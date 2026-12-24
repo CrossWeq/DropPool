@@ -172,7 +172,6 @@
                 });
             }
 
-            if (changed) preloadActiveThemeAssets();
             if (changed && isOverlayVisible) applyRandomTheme();
             return nextEnabled;
         }
@@ -226,9 +225,8 @@
                     }
                 }
             }
-            if (birthdayStatusInitialized && previousBirthdayMode !== isBirthdayMode) {
-                preloadActiveThemeAssets();
-                if (isOverlayVisible) applyRandomTheme();
+            if (birthdayStatusInitialized && previousBirthdayMode !== isBirthdayMode && isOverlayVisible) {
+                applyRandomTheme();
             }
         }
 
@@ -332,7 +330,6 @@
                 randomTheme = listToUse[Math.floor(Math.random() * listToUse.length)];
             }
             activeSceneTheme = randomTheme;
-            preloadImageFiles([randomTheme.bg, randomTheme.pool]);
 
             if (showBackground) {
                 if (isSmallPool) {
@@ -1001,59 +998,47 @@
             18: { file: 'cyan_parachute.png', width: 2112, height: 1882 }
         };
 
-        function preloadImageFiles(files) {
-            files.forEach(file => {
-                if (charImagesMap[file]) return;
-                const img = new Image();
-                charImagesMap[file] = img;
-                img.src = file;
-            });
-        }
-
-        preloadImageFiles(charConfigs.map(cfg => cfg.file));
+        // Manuel çizim için karakter resimlerini önceden yüklüyoruz
+        [...charConfigs, ...partyCharConfigs, ...newYearCharConfigs].forEach(cfg => {
+            let img = new Image();
+            img.src = cfg.file;
+            charImagesMap[cfg.file] = img;
+        });
 
         let jetpackImg = new Image();
         jetpackImg.src = 'classsic/jetback.png';
         charImagesMap['classsic/jetback.png'] = jetpackImg;
 
-        function preloadActiveThemeAssets() {
+        // --- ÖNDEN YÜKLEME (PRELOAD): Paraşüt, zemin, havuz, helikopter, uçak ---
+        // Bu görseller ilk kullanımda fizik döngüsü içinde yüklenirse donmaya (freeze) yol açar.
+        // Sayfa açılışında hepsini tarayıcı önbelleğine alıyoruz.
+        (function preloadAllAssets() {
             const filesToPreload = [
+                // Tüm paraşütler (15-18 arası büyük dosyalar — en kritikleri bunlar)
+                'classsic/parasut11.png', 'classsic/parasut12.png', 'classsic/parasut13.png', 'classsic/parasut14.png',
+                'classsic/parasut15.png', 'classsic/parasut16.png', 'classsic/parasut17.png', 'classsic/parasut18.png',
+                'New_year/yeniyilhavuz.png', 'New_year/new_year_zemin.png',
+                ...Object.values(newYearParachuteConfigs).map(cfg => `New_year/${cfg.file}`),
+                // Zemin görselleri
+                'classsic/pixelgrass.png', 'classsic/pixelautumn.png', 'classsic/pixelice.png', 'classsic/pixelhell.png',
+                // Havuz görselleri
+                'classsic/pixelpool.png', 'classsic/pixelpoolautumn.png', 'classsic/pixelpoolice.png', 'classsic/pixelpoolhell.png',
+                // Helikopterler
                 'classsic/Helicopter1.png', 'classsic/Helicopter2.png', 'classsic/Helicopter3.png', 'classsic/Helicopter4.png',
                 'classsic/Helicopter5.png', 'classsic/Helicopter6.png', 'classsic/Helicopter7.png', 'classsic/Helicopter8.png',
-                'classsic/Helicopter9.png', 'classsic/plane1.png', 'classsic/kinderplane2.png'
+                'classsic/Helicopter9.png',
+                // Uçaklar
+                'classsic/plane1.png', 'classsic/kinderplane2.png'
             ];
-
-            if (isBirthdayMode) {
-                filesToPreload.push(
-                    'classsic/pixelgrass.png',
-                    'party/partybaloons.png',
-                    ...Array.from({ length: 5 }, (_, index) => `party/cake${index + 1}.png`),
-                    ...partyCharConfigs.map(cfg => cfg.file)
-                );
-            } else if (isNewYearThemeActive()) {
-                const selectedParachutes = activeParachutes.filter(number => newYearParachuteConfigs[number]);
-                const parachutesToPreload = selectedParachutes.length > 0 ? selectedParachutes : [11];
-                filesToPreload.push(
-                    newYearTheme.bg,
-                    newYearTheme.pool,
-                    ...parachutesToPreload.map(number => `New_year/${newYearParachuteConfigs[number].file}`),
-                    ...newYearCharConfigs.map(cfg => cfg.file)
-                );
-            } else {
-                const selectedThemes = themes.filter((theme, index) => activeThemesIndices.includes(index));
-                const themesToPreload = selectedThemes.length > 0 ? selectedThemes : themes;
-                const parachutesToPreload = activeParachutes.length > 0 ? activeParachutes : [11];
-                filesToPreload.push(
-                    ...themesToPreload.flatMap(theme => [theme.bg, theme.pool]),
-                    ...parachutesToPreload.map(number => `classsic/parasut${number}.png`)
-                );
-            }
-
-            preloadImageFiles(filesToPreload);
-            console.log('[DropPool] Aktif tema görselleri önceden yükleniyor:', filesToPreload.length, 'dosya');
-        }
-
-        preloadActiveThemeAssets();
+            filesToPreload.forEach(file => {
+                const img = new Image();
+                img.src = file;
+                // charImagesMap'e de ekleyelim ki Matter.js sprite cache'i ile çakışmasın
+                charImagesMap[file] = img;
+            });
+            console.log('[DropPool] Tüm görseller önceden yükleniyor:', filesToPreload.length, 'dosya');
+        })();
+        // --- ÖNDEN YÜKLEME SONU ---
 
         Composite.add(world, [leftWall, rightWall, ground, pool]);
 
