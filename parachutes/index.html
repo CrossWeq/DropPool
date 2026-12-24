@@ -981,7 +981,9 @@
             'Şirin Yılbaşı Şapkalı Pixelik Yavru.png'
         ].map(file => ({
             file: `New_year/${file}`,
-            scale: file === 'kurbase_yilbasi_seffaf.png' ? 0.06 : 0.072,
+            scale: file === 'kurbase_yilbasi_seffaf.png'
+                ? 0.06
+                : file === 'Noel Şapkalı Piksel Kedi.png' ? 0.0792 : 0.072,
             radius: 35,
             yOffset: 0
         }));
