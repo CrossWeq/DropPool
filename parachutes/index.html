@@ -1933,32 +1933,6 @@
             const context = render.context;
             const bodies = Composite.allBodies(world);
 
-            // Havuzun merkezindeki su yüzeyine belirgin transparan "CrossWeq" yazısı
-            // Sadece doğum günü (party) modu DEĞİLSE görünsün
-            if (typeof pool !== 'undefined' && pool && !isBirthdayMode && !(activeSceneTheme && activeSceneTheme.isNewYear)) {
-                context.save();
-                context.textAlign = 'center';
-                context.textBaseline = 'middle';
-                // Daha belirgin ve okunaklı yarı saydam filigran (Küçük modda %10 küçültüldü: 22 -> 19.8)
-                const watermarkFontSize = isSmallPool ? 19.8 : 22;
-                context.font = `700 ${watermarkFontSize}px "Outfit", sans-serif`;
-                context.lineWidth = 2;
-
-                const watermarkX = pool.position.x;
-                // Küçük modda 2.5px aşağı alındı (-14 yerine -11.5)
-                const watermarkY = pool.position.y - (isSmallPool ? 11.5 : 14);
-
-                const isHellPool = pool.render && pool.render.sprite && pool.render.sprite.texture === 'classsic/pixelpoolhell.png';
-
-                context.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-                context.strokeText("CrossWeq", watermarkX, watermarkY);
-
-                context.fillStyle = isHellPool ? 'rgba(212, 212, 216, 0.85)' : 'rgba(0, 0, 0, 0.6)';
-                context.fillText("CrossWeq", watermarkX, watermarkY);
-
-                context.restore();
-            }
-
             // --- PARTİ IŞILTILI KUYRUK ÇİZİMİ ---
             if (showTrail) {
                 context.save();
