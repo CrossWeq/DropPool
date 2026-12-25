@@ -1208,10 +1208,15 @@
             const raw = String(message || '').trim().toLowerCase();
             const bases = Array.from(new Set([commandStr.toLowerCase(), '!drop'])).sort((a, b) => b.length - a.length);
             for (const base of bases) {
-                if (raw !== base && !raw.startsWith(base + ' ') && !raw.startsWith(base + '[')) continue;
+                if (raw !== base && !raw.startsWith(base + ' ') && !raw.startsWith(base + '[') &&
+                    !raw.startsWith(base + 'fake') && !raw.startsWith(base + 'dive') &&
+                    !raw.startsWith(base + 'drunk') && !raw.startsWith(base + 'tarzan') &&
+                    !raw.startsWith(base + 'random') && !raw.startsWith(base + 'duo')) continue;
                 const remainder = raw.slice(base.length)
                     .replace(/\[emote:\d+:[^\]]*\]/gi, '')
                     .trim();
+                if (/^(fake|dive|drunk|tarzan|random)(?:\s|$)/i.test(remainder) ||
+                    /^duo(?:\s+@?[a-z0-9_.-]+)?(?:\s|$)/i.test(remainder)) return true;
                 if (!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(remainder)) return true;
             }
             return false;
